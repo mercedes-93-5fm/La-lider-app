@@ -161,3 +161,6 @@ main,nav,.mini,.demo-tag{position:relative;z-index:1}
 .hdr-date{font-size:12px;font-weight:700;color:var(--ink)}
 .hdr-loc{font-size:11px;color:var(--muted);margin-top:-3px}
 .hidden{display:none!important}
+/* Local news headlines */
+a.card.news{text-decoration:none;color:var(--ink);margin-bottom:10px;gap:12px}
+a.card.news .t b{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}

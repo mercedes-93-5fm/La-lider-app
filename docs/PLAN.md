@@ -61,8 +61,12 @@ a web page, not Android code. The same pages can later become the iPhone app.
   listener's choice but send nothing.
 
 ### 5. Local news, events and sponsor spaces
-- Placeholders with [brackets]. They can be filled by hand in `www/index.html`, or
-  later fed from your website or Facebook.
+- **Local news works:** the app shows the latest 5 headlines from WATE 6 Knoxville's
+  news feed, with their pictures, and refreshes them by itself (every 15 minutes and
+  each time the app is opened). Tapping a headline opens the full story. To switch
+  outlets, change `NEWS_FEED_URL` in `www/config.js`. The headlines are in English,
+  because that's how WATE publishes them.
+- Events and the sponsor space are still placeholders with [brackets].
 
 ### 6. Putting it on Google Play as the update
 To replace the current La Líder app (and keep its users and reviews), the new build

@@ -45,7 +45,14 @@ window.LA_LIDER_CONFIG = {
   FACEBOOK_MERCEDES: "https://www.facebook.com/WKZX93.5FM",
   FACEBOOK_STATION: "https://www.facebook.com/LaLiderWkzx/",
 
-  /* 5. CHRISTMAS LOOK ------------------------------------------------
+  /* 5. LOCAL NEWS ----------------------------------------------------
+   * The app reads the latest headlines from this news feed (RSS) and
+   * refreshes them by itself. To use another outlet, paste its feed link. */
+  NEWS_FEED_URL: "https://www.wate.com/feed/",
+  NEWS_SOURCE_NAME: "WATE 6 Knoxville",
+  NEWS_COUNT: 5,
+
+  /* 6. CHRISTMAS LOOK ------------------------------------------------
    * true = green Christmas banner and holiday cards. false = normal look. */
   CHRISTMAS: true
 };
