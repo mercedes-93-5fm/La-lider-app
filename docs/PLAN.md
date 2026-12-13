@@ -46,8 +46,8 @@ a web page, not Android code. The same pages can later become the iPhone app.
 - **Needs from you:** where entries should land. Suggested free option: a Google Sheet
   you can open any time. Setup steps are at the top of `docs/google-apps-script.gs`.
 - **Then:** put the web app link into `RAFFLE_ENDPOINT`. Each entry arrives as a row:
-  time, name, phone, keyword. The keyword is checked in the Sheet (cell B1 of
-  "Ajustes"), so you change the word each day without updating the app.
+  time, name, phone, email. There is no keyword. Each phone can enter up to 3 times a
+  day.
 - **Before it goes live:** fill in the prize, dates and how to enter (the brackets in
   the app), and have the official rules reviewed by a lawyer. Google Play has its own
   rules for contests; the app already says Google and Apple don't sponsor it.

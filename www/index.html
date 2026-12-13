@@ -123,12 +123,12 @@
     <div class="hero" style="gap:8px">
       <span style="font-size:11px;font-weight:800;letter-spacing:1px">SORTEO DE NAVIDAD · SOLO EN LA APP</span>
       <span class="show" style="font-size:24px;line-height:1.1">Gánate uno de 2 árboles de Navidad decorados</span>
-      <span style="font-size:14px;line-height:1.4;color:#FFE3E5">Escucha a Ally de 7 a 10 AM. Cuando diga la palabra clave, escríbela aquí.</span>
+      <span style="font-size:14px;line-height:1.4;color:#FFE3E5">Llena tus datos para participar. Escucha La Líder para saber si ganaste.</span>
     </div>
     <form id="cform" style="display:flex;flex-direction:column;gap:12px" novalidate>
-      <label class="f">Palabra clave<input class="key" id="f-key" autocomplete="off" placeholder="Escribe la palabra que dijo Ally"></label>
       <label class="f">Nombre<input id="f-name" autocomplete="name" placeholder="Tu nombre completo"></label>
       <label class="f">Teléfono<input id="f-tel" type="tel" autocomplete="tel" placeholder="(865) 000-0000"></label>
+      <label class="f">Correo electrónico<input id="f-email" type="email" autocomplete="email" inputmode="email" placeholder="tucorreo@ejemplo.com"></label>
       <label class="chk"><input type="checkbox" id="f-ok"><span>Acepto las <a href="#" id="open-rules">reglas oficiales</a> y quiero recibir avisos de La Líder</span></label>
       <p class="err" id="f-err" role="alert"></p>
       <button class="btn" type="submit" id="f-send">Participar</button>
@@ -149,7 +149,7 @@
 
   <!-- ============ MÁS ============ -->
   <main id="v-mas" class="hidden">
-    <div style="background:#fff;border:1px solid var(--line);border-radius:20px;padding:14px;display:flex;justify-content:center"><img src="assets/logo-main.png" alt="La Líder 93.5 FM, La mejor música latina" style="width:230px"></div>
+    <div style="display:flex;justify-content:center;padding:6px 0 2px"><img src="assets/logo-main.png" alt="La Líder 93.5 FM, La mejor música latina, Knoxville, Tennessee" style="width:78%;max-width:320px;height:auto"></div>
     <div class="stats">
       <div><b>2004</b><span>En el aire en español</span></div>
       <div><b>8 condados</b><span>del Este de Tennessee</span></div>
@@ -222,7 +222,7 @@
 <div class="sheet-bg" id="rules-sheet" role="dialog" aria-modal="true" aria-labelledby="rules-h">
   <div class="sheet">
     <h2 class="sec" id="rules-h" style="font-size:20px">Reglas oficiales (ejemplo)</h2>
-    <p class="sub" style="line-height:1.5">Organiza: La Líder WKZX 93.5 FM. Gratis para participar. Fechas: [inicio] a [fin]. Premio: [premio y valor]. Cómo participar: escribir en la app la palabra clave anunciada al aire durante La Tremenda. Máximo 3 participaciones por persona al día. El ganador se escoge al azar entre las participaciones correctas y se anuncia al aire. Google y Apple no patrocinan ni participan en este concurso. [Texto final revisado por un abogado.]</p>
+    <p class="sub" style="line-height:1.5">Organiza: La Líder WKZX 93.5 FM. Gratis para participar. Fechas: [inicio] a [fin]. Premio: [premio y valor]. Cómo participar: llenar en la app el formulario con nombre, teléfono y correo electrónico. Máximo 3 participaciones por persona al día. El ganador se escoge al azar entre las participaciones y se anuncia al aire. Google y Apple no patrocinan ni participan en este concurso. [Texto final revisado por un abogado.]</p>
     <button class="btn" data-close>Entendido</button>
   </div>
 </div>

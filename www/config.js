@@ -21,15 +21,11 @@ window.LA_LIDER_CONFIG = {
   NOWPLAYING_URL: "https://public.radio.co/stations/sd7364aa98/status",
 
   /* 2. CHRISTMAS RAFFLE ENTRIES --------------------------------------
-   * Where each entry is sent (name, phone, keyword, time).
+   * Where each entry is sent (name, phone, email, time). No keyword.
    * See docs/PLAN.md, part 2, for the free Google Sheets option.
    * EMPTY = DEMO: entries are only counted on the phone, sent nowhere. */
   RAFFLE_ENDPOINT: "",
 
-  /* Today's keyword, said on air by Ally. In DEMO mode it is checked on
-   * the phone. Once RAFFLE_ENDPOINT is set, the keyword should be
-   * checked where the entries land instead (see docs/PLAN.md).         */
-  DEMO_KEYWORD: "TREMENDA",
   MAX_ENTRIES_PER_DAY: 3,
 
   /* 3. AUDIO GREETINGS -----------------------------------------------

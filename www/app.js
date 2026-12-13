@@ -44,7 +44,7 @@
   document.querySelectorAll("[data-link]").forEach(function (a) { if (C[a.dataset.link]) a.href = C[a.dataset.link]; });
   document.querySelectorAll("[data-tel]").forEach(function (a) { a.href = telHref(C[a.dataset.tel]); });
   document.querySelectorAll("[data-text]").forEach(function (s) { s.textContent = C[s.dataset.text] || ""; });
-  $("demo-key-note").innerHTML = C.RAFFLE_ENDPOINT ? "" : "Versión de prueba: la palabra clave es <b>" + (C.DEMO_KEYWORD || "") + "</b> y las participaciones no se envían. ";
+  $("demo-key-note").textContent = C.RAFFLE_ENDPOINT ? "" : "Versión de prueba: las participaciones no se envían. ";
   $("version").textContent = "Versión " + APP_VERSION + (LIVE ? "" : " (prueba)");
 
   /* ---------- Navigation ---------- */
@@ -206,26 +206,24 @@
     st.entries.n++; store("entries", st.entries);
     $("ok-title").textContent = "¡Ya estás participando, " + name.split(" ")[0] + "!";
     $("ok-id").textContent = "Participación " + st.entries.n + " de " + MAX + " hoy · " + new Date().toLocaleTimeString("es-US", { hour: "numeric", minute: "2-digit" });
-    $("f-key").value = ""; go("listo");
+    go("listo");
   }
   $("cform").addEventListener("submit", function (e) {
     e.preventDefault(); var err = $("f-err"); renderCount();
-    var k = $("f-key").value.trim().toUpperCase(), n = $("f-name").value.trim(), t = $("f-tel").value.replace(/\D/g, "");
-    if (!k) return err.textContent = "Escribe la palabra clave.";
-    if (!C.RAFFLE_ENDPOINT && k !== String(C.DEMO_KEYWORD || "").toUpperCase()) return err.textContent = "Esa no es la palabra de hoy. Escucha a Ally y vuelve a intentar.";
+    var n = $("f-name").value.trim(), t = $("f-tel").value.replace(/\D/g, ""), m = $("f-email").value.trim();
     if (n.length < 3) return err.textContent = "Escribe tu nombre completo.";
     if (t.length < 10) return err.textContent = "Escribe un teléfono de 10 dígitos.";
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(m)) return err.textContent = "Escribe un correo electrónico válido.";
     if (!$("f-ok").checked) return err.textContent = "Acepta las reglas oficiales para participar.";
     if (st.entries.n >= MAX) return err.textContent = "Ya usaste tus " + MAX + " participaciones de hoy. Vuelve mañana.";
     err.textContent = "";
     if (!C.RAFFLE_ENDPOINT) return entryOk(n); // DEMO: nothing is sent
     var btn = $("f-send"); btn.disabled = true; btn.textContent = "Enviando…";
     // text/plain avoids an extra permission check that Google Apps Script does not answer.
-    fetch(C.RAFFLE_ENDPOINT, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ type: "raffle", keyword: k, name: n, phone: t, optIn: true, sentAt: new Date().toISOString(), app: "android-" + APP_VERSION }) })
+    fetch(C.RAFFLE_ENDPOINT, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ type: "raffle", name: n, phone: t, email: m, optIn: true, sentAt: new Date().toISOString(), app: "android-" + APP_VERSION }) })
       .then(function (r) { return r.json(); })
       .then(function (res) {
         if (res && res.ok) entryOk(n);
-        else if (res && res.error === "keyword") err.textContent = "Esa no es la palabra de hoy. Escucha a Ally y vuelve a intentar.";
         else if (res && res.error === "limit") err.textContent = "Ya usaste tus participaciones de hoy. Vuelve mañana.";
         else err.textContent = "No se pudo enviar. Intenta otra vez en un momento.";
       })

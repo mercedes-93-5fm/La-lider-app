@@ -152,8 +152,8 @@ nav button.act{color:var(--red-tx);font-weight:800}
 .xmas .xmas-only{display:flex}
 
 /* Logo principal y corazón de fondo (marca de agua al 25%) */
-.mainlogo{height:88px;width:auto;display:block;max-width:55%;object-fit:contain}
-.phone::before{content:"";position:absolute;left:0;right:0;top:120px;bottom:80px;background:url(assets/heart-only.png) center 48%/170px auto no-repeat;opacity:.25;pointer-events:none;z-index:0}
+.mainlogo{height:104px;width:auto;display:block;max-width:62%;object-fit:contain}
+.phone::before{content:"";position:absolute;left:0;right:0;top:120px;bottom:80px;background:url(assets/heart-only.png) center 48%/230px auto no-repeat;opacity:.22;pointer-events:none;z-index:0}
 main,nav,.mini,.demo-tag{position:relative;z-index:1}
 .hdr-right{display:flex;flex-direction:column;align-items:flex-end;gap:5px}
 .hdr-icons{display:flex;gap:8px}
