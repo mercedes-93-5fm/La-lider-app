@@ -48,6 +48,11 @@ window.LA_LIDER_CONFIG = {
   NEWS_SOURCE_NAME: "WATE 6 Knoxville",
   NEWS_COUNT: 5,
 
+  /* Latin music news, in Spanish, shown under "Noticias de la música". */
+  MUSIC_NEWS_FEED_URL: "https://www.telemundo51.com/tag/musica/feed/",
+  MUSIC_NEWS_SOURCE_NAME: "Telemundo 51",
+  MUSIC_NEWS_COUNT: 5,
+
   /* 6. CHRISTMAS LOOK ------------------------------------------------
    * true = green Christmas banner and holiday cards. false = normal look. */
   CHRISTMAS: true

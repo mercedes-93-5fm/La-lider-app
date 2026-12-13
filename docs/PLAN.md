@@ -65,6 +65,9 @@ a web page, not Android code. The same pages can later become the iPhone app.
   listener's choice but send nothing.
 
 ### 5. Local news, events and sponsor spaces
+- **Music news works:** "Noticias de la música" shows the latest 5 Latin music headlines
+  in Spanish from Telemundo 51's music feed, with pictures, refreshed the same way. To
+  switch sources, change `MUSIC_NEWS_FEED_URL` in `www/config.js`.
 - **Local news works:** the app shows the latest 5 headlines from WATE 6 Knoxville's
   news feed, with their pictures, and refreshes them by itself (every 15 minutes and
   each time the app is opened). Tapping a headline opens the full story. To switch

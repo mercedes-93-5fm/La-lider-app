@@ -282,30 +282,48 @@
     var h = Math.floor(m / 60); if (h < 24) return "hace " + h + (h === 1 ? " hora" : " horas");
     var dd = Math.floor(h / 24); return dd === 1 ? "ayer" : "hace " + dd + " días";
   }
-  function renderNews(items) {
-    var box = $("news-list"); if (!box || !items || !items.length) return;
+  // Two automatic headline lists: local news and Latin music news.
+  var FEEDS = [
+    { key: "news", url: C.NEWS_FEED_URL, count: C.NEWS_COUNT, name: C.NEWS_SOURCE_NAME, list: "news-list", src: "news-source" },
+    { key: "music", url: C.MUSIC_NEWS_FEED_URL, count: C.MUSIC_NEWS_COUNT, name: C.MUSIC_NEWS_SOURCE_NAME, list: "music-list", src: "music-source" }
+  ];
+  function renderNews(f, items) {
+    var box = $(f.list); if (!box || !items || !items.length) return;
     box.innerHTML = items.map(function (n) {
       var img = /^https:\/\//.test(n.img || "") ? ' style="width:64px;height:64px;background:url(\'' + encodeURI(n.img).replace(/'/g, "%27") + '\') center/cover"' : ' style="width:64px;height:64px"';
       var href = /^https:\/\//.test(n.link || "") ? n.link : "#";
       return '<a class="card row news" href="' + esc(href) + '" target="_blank" rel="noopener"><div class="thumb"' + img + '></div><div class="t"><b>' + esc(n.title) + '</b><span>' + esc(ago(new Date(n.date))) + '</span></div></a>';
     }).join("");
-    $("news-source").textContent = "Noticias de " + (C.NEWS_SOURCE_NAME || "") + ". Toca un titular para leerlo completo.";
+    $(f.src).textContent = "Noticias de " + (f.name || "") + ". Toca un titular para leerlo completo.";
   }
-  function loadNews() {
-    if (!C.NEWS_FEED_URL) return;
-    fetch(C.NEWS_FEED_URL, { cache: "no-store" }).then(function (r) { return r.text(); }).then(function (xml) {
-      var doc = new DOMParser().parseFromString(xml, "text/xml"), out = [];
+  var MRSS = "http://search.yahoo.com/mrss/";
+  function itemImage(it) {
+    var enc = it.getElementsByTagName("enclosure")[0];
+    if (enc && /^image\//.test(enc.getAttribute("type") || "image/")) return enc.getAttribute("url") || "";
+    var m = it.getElementsByTagNameNS(MRSS, "content");
+    for (var i = 0; i < m.length; i++) { var med = m[i].getAttribute("medium"), ty = m[i].getAttribute("type") || ""; if (med === "image" || /^image\//.test(ty)) return m[i].getAttribute("url") || ""; }
+    var th = it.getElementsByTagNameNS(MRSS, "thumbnail")[0];
+    return th ? th.getAttribute("url") || "" : "";
+  }
+  function loadFeed(f) {
+    if (!f.url) return;
+    fetch(f.url, { cache: "no-store" }).then(function (r) { return r.text(); }).then(function (xml) {
+      var doc = new DOMParser().parseFromString(xml, "text/xml"), all = [], seen = {};
       var items = doc.getElementsByTagName("item");
-      for (var i = 0; i < items.length && out.length < (C.NEWS_COUNT || 5); i++) {
+      for (var i = 0; i < items.length; i++) {
         var it = items[i], g = function (tag) { var e = it.getElementsByTagName(tag)[0]; return e ? e.textContent.trim() : ""; };
-        var enc = it.getElementsByTagName("enclosure")[0];
-        var title = g("title").replace(/<[^>]*>/g, "").trim(); if (!title) continue;
-        out.push({ title: title, link: g("link"), date: g("pubDate"), img: enc ? enc.getAttribute("url") : "" });
+        var title = g("title").replace(/<[^>]*>/g, "").trim(); if (!title || seen[title]) continue;
+        seen[title] = 1;
+        all.push({ title: title, link: g("link"), date: g("pubDate"), img: itemImage(it) });
       }
-      if (out.length) { store("news", out); renderNews(out); }
+      // Newest first, even when the feed lists them out of order.
+      all.sort(function (x, y) { return (new Date(y.date).getTime() || 0) - (new Date(x.date).getTime() || 0); });
+      var out = all.slice(0, f.count || 5);
+      if (out.length) { store(f.key, out); renderNews(f, out); }
     }).catch(function () {});
   }
-  renderNews(store("news"));
+  function loadNews() { FEEDS.forEach(loadFeed); }
+  FEEDS.forEach(function (f) { renderNews(f, store(f.key)); });
   loadNews(); setInterval(loadNews, 15 * 60 * 1000);
   document.addEventListener("visibilitychange", function () { if (!document.hidden) loadNews(); });
 
