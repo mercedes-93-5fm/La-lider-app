@@ -1,4 +1,4 @@
-package com.laliderwkzx.app;
+package com.app.lalider;
 
 import com.getcapacitor.BridgeActivity;
 

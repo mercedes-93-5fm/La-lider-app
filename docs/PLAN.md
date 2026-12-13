@@ -67,11 +67,13 @@ a web page, not Android code. The same pages can later become the iPhone app.
 ### 6. Putting it on Google Play as the update
 To replace the current La Líder app (and keep its users and reviews), the new build
 must match it in two ways:
-- **Package name:** the current app's ID, like `com.something.lalider`. It's shown in
-  Play Console under the app's name, and in its Google Play web address after `id=`.
-  It goes in `capacitor.config.json` and `android/app/build.gradle`. Right now the
-  project uses `com.laliderwkzx.app` as a stand-in.
-- **Upload key:** the private signing key the current app was uploaded with. Ask the
+- **Package name:** done. The project uses the current app's ID, `com.app.lalider`
+  ("La Líder 93.5"), so the real build replaces it as an update. Test builds add
+  `.prueba` to the ID and show the name "La Líder (prueba)", so they install next to
+  the current app on a phone instead of clashing with it.
+- **Upload key:** the private signing key the current app was uploaded with. The
+  app is protected by Play App Signing, so Google holds the main key and only the
+  upload key is needed. Ask the
   producer, or whoever built the current app, for the key file and its passwords.
   If nobody has it, the account owner can ask Google for a new upload key in Play
   Console (Test and release > App integrity), which takes a few days.

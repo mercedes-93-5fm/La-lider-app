@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <!-- Test builds show this name so you can tell them apart from the real app. -->
+    <string name="app_name">La Líder (prueba)</string>
+    <string name="title_activity_main">La Líder (prueba)</string>
+</resources>
