@@ -22,8 +22,19 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        // Test builds only. Same key on every GitHub build, so a new test version
+        // installs over the old one. Not the Google Play upload key.
+        prueba {
+            storeFile file("prueba-debug.keystore")
+            storePassword "android"
+            keyAlias "prueba"
+            keyPassword "android"
+        }
+    }
     buildTypes {
         debug {
+            signingConfig signingConfigs.prueba
             // Test builds install next to the current Play app instead of clashing with it.
             applicationIdSuffix ".prueba"
             versionNameSuffix "-prueba"
