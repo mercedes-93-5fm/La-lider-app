@@ -96,7 +96,10 @@
   // In the phone app, the sound plays in a native player that keeps going with the
   // screen off, shows lock-screen controls and appears in Android Auto.
   var CAP = window.Capacitor, Radio = null;
-  try { if (CAP && CAP.isNativePlatform && CAP.isNativePlatform() && CAP.registerPlugin) Radio = CAP.registerPlugin("LiveRadio"); } catch (e) { Radio = null; }
+  try {
+    var reg = (window.capacitorExports && window.capacitorExports.registerPlugin) || (CAP && CAP.registerPlugin);
+    if (CAP && CAP.isNativePlatform && CAP.isNativePlatform() && reg) Radio = reg("LiveRadio");
+  } catch (e) { Radio = null; }
   function streamUrl() { return settings.ahorro_datos && C.LOW_DATA_STREAM_URL ? C.LOW_DATA_STREAM_URL : C.STREAM_URL; }
 
   function startStream() {
