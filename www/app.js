@@ -8,6 +8,16 @@
   var LIVE = !!C.STREAM_URL;
   var $ = function (id) { return document.getElementById(id); };
 
+  // Tablets: fill the whole screen and draw everything bigger (the design is phone-sized).
+  function fitScreen() {
+    var m = Math.min(window.innerWidth, window.innerHeight);
+    var z = m >= 800 ? 1.5 : m >= 600 ? 1.3 : 1;
+    document.documentElement.style.setProperty("--z", z);
+    document.body.classList.toggle("big", z > 1);
+  }
+  fitScreen();
+  window.addEventListener("resize", fitScreen);
+
   var PLAY = '<svg width="36" height="36" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z"/></svg>';
   var PAUSE = '<svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
 
@@ -223,7 +233,7 @@
     if (!C.RAFFLE_ENDPOINT) return entryOk(n); // DEMO: nothing is sent
     var btn = $("f-send"); btn.disabled = true; btn.textContent = "Enviando…";
     // text/plain avoids an extra permission check that Google Apps Script does not answer.
-    fetch(C.RAFFLE_ENDPOINT, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ type: "raffle", name: n, phone: t, email: m, optIn: true, sentAt: new Date().toISOString(), app: "android-" + APP_VERSION }) })
+    fetch(C.RAFFLE_ENDPOINT, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ type: "raffle", name: n, phone: t, email: m, optIn: $("f-news").checked, sentAt: new Date().toISOString(), app: "android-" + APP_VERSION }) })
       .then(function (r) { return r.json(); })
       .then(function (res) {
         if (res && res.ok) entryOk(n);
