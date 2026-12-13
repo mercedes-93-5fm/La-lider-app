@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">La Líder 93.5</string>
+    <string name="title_activity_main">La Líder 93.5</string>
+    <string name="package_name">com.laliderwkzx.app</string>
+    <string name="custom_url_scheme">com.laliderwkzx.app</string>
+</resources>

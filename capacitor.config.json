@@ -1,0 +1,8 @@
+{
+  "appId": "com.laliderwkzx.app",
+  "appName": "La Líder 93.5",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false
+  }
+}

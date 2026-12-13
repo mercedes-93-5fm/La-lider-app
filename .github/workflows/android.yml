@@ -1,0 +1,36 @@
+# Builds a TEST version of the Android app (an .apk file) every time the
+# code changes, or when you press "Run workflow" on the Actions tab.
+# Download it from the finished run, under "Artifacts".
+# This test file is NOT the Google Play upload; that needs the signed
+# release build described in docs/PLAN.md, part 6.
+name: Build Android test app
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Install
+        run: npm ci
+      - name: Copy the app pages into the Android project
+        run: npx cap sync android
+      - name: Build test APK
+        working-directory: android
+        run: ./gradlew assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: la-lider-prueba-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk

@@ -1,0 +1,94 @@
+# La Líder 93.5 app · what works, what's next
+
+Written for the station, not for programmers. Every setting mentioned here lives in
+`www/config.js`.
+
+## How the app is built
+
+The app is your Claude design turned into real app pages (`www/`), placed inside a
+standard Android shell called **Capacitor**. Changing a word or a color means editing
+a web page, not Android code. The same pages can later become the iPhone app.
+
+## What works now
+
+- All four tabs from the design: En Vivo, Programación, Comunidad, Más, plus the raffle
+  screen, the car screen and the greeting recorder.
+- **Live stream** plays La Líder from Radio.co (see part 1).
+- Show of the hour changes by itself from the weekly schedule.
+- **Call buttons** really dial the studio (865) 986-9850 and sales (865) 455-2267.
+- **Facebook and website links** open for real.
+- **Greeting recorder** really records up to 30 seconds and lets the listener hear it back.
+- Settings switches and schedule reminders are remembered on the phone.
+- The Christmas look turns off with one setting (`CHRISTMAS: false`).
+- GitHub builds a test version of the Android app (.apk) on every change.
+
+## Still to finish (marked in the app where it's still a demo)
+
+### 1. Live stream (wired, not yet tested on a phone)
+- The play button uses La Líder's Radio.co links: the standard 128 kbps stream, or the
+  32 kbps mobile stream when the listener turns on **Ahorro de datos** in Más > Ajustes.
+- It reconnects by itself if the signal drops, and shows controls on the lock screen.
+- **"Sonando ahora" and "Ya sonó"** read the song titles from Radio.co's public station
+  status. If that ever fails, the app shows the program name instead.
+- **To check on the first test install:** the stream plays, song titles show, and it
+  keeps playing with the screen off.
+- **Playing with the screen off / app in the background:** Android can stop a web
+  player after a while in the background. The next piece is a small native Android
+  "media service" so La Líder keeps playing like Spotify does, and shows in Android Auto.
+- The broadcaster connection details (the password the studio uses to send audio to
+  Radio.co) are never needed in the app.
+
+### 2. Christmas raffle entries
+- **Needs from you:** where entries should land. Suggested free option: a Google Sheet
+  you can open any time. Setup steps are at the top of `docs/google-apps-script.gs`.
+- **Then:** put the web app link into `RAFFLE_ENDPOINT`. Each entry arrives as a row:
+  time, name, phone, keyword. The keyword is checked in the Sheet (cell B1 of
+  "Ajustes"), so you change the word each day without updating the app.
+- **Before it goes live:** fill in the prize, dates and how to enter (the brackets in
+  the app), and have the official rules reviewed by a lawyer. Google Play has its own
+  rules for contests; the app already says Google and Apple don't sponsor it.
+
+### 3. Audio greetings
+- **Needs from you:** the same Google Sheet setup (one link does both), plus a Google
+  Drive folder for the recordings.
+- **Then:** put the link into `GREETINGS_ENDPOINT`. Each greeting appears in the
+  Drive folder, ready for Ally to play on air.
+- The app asks the listener for microphone permission the first time.
+
+### 4. Notifications, show reminders and "Despiértate con La Líder"
+- Need a free Firebase account (Google's notification service), connected to the app.
+  This comes after the stream works. Until then the bells and switches save the
+  listener's choice but send nothing.
+
+### 5. Local news, events and sponsor spaces
+- Placeholders with [brackets]. They can be filled by hand in `www/index.html`, or
+  later fed from your website or Facebook.
+
+### 6. Putting it on Google Play as the update
+To replace the current La Líder app (and keep its users and reviews), the new build
+must match it in two ways:
+- **Package name:** the current app's ID, like `com.something.lalider`. It's shown in
+  Play Console under the app's name, and in its Google Play web address after `id=`.
+  It goes in `capacitor.config.json` and `android/app/build.gradle`. Right now the
+  project uses `com.laliderwkzx.app` as a stand-in.
+- **Upload key:** the private signing key the current app was uploaded with. Ask the
+  producer, or whoever built the current app, for the key file and its passwords.
+  If nobody has it, the account owner can ask Google for a new upload key in Play
+  Console (Test and release > App integrity), which takes a few days.
+- **Version number:** `versionCode` must be higher than the current app's
+  (Play Console > App bundle explorer shows it). The project starts at 200.
+
+Nothing is uploaded to Google Play or the App Store without your yes.
+
+### 7. iPhone
+Your Apple developer enrollment is in progress. Once it's approved, the same pages
+become the iPhone app with `npx cap add ios`, built on a Mac or a cloud Mac service.
+
+## Images still needed
+The design's own images could not be copied over, so simple stand-ins are in
+`www/assets/`. Replace them with the real files, keeping the same names:
+- `logo-main.png` (the full La Líder 93.5 FM logo)
+- `logo.png` (round/square logo for "Sonando ahora" and Facebook card)
+- `heart-only.png` (the heart used as a light watermark)
+- `xmas-hero.jpg`, `xmas-pine.jpg` (Christmas photos; optional)
+- App icon: a 1024 x 1024 logo for the phone's home screen.

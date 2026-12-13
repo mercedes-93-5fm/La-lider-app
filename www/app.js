@@ -1,0 +1,269 @@
+/* La Líder 93.5 · lógica de la app
+ * Based on the demo design. Everything marked DEMO only pretends until
+ * the matching setting in config.js is filled in.
+ */
+(function () {
+  var C = window.LA_LIDER_CONFIG || {};
+  var APP_VERSION = "2.0.0";
+  var LIVE = !!C.STREAM_URL;
+  var $ = function (id) { return document.getElementById(id); };
+
+  var PLAY = '<svg width="36" height="36" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z"/></svg>';
+  var PAUSE = '<svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
+
+  /* DEMO: example songs, used only while there is no stream link.
+     A real "now playing" needs song data from the studio (docs/PLAN.md part 1). */
+  var SONGS = [["Te Contaron Mal", "Los Sementales de Nuevo León", "Regional mexicano"], ["Que Será de Mi Ex", "La Adictiva", "Banda"], ["Ella Baila Sola", "Eslabon Armado y Peso Pluma", "Regional mexicano"], ["un x100to", "Grupo Frontera y Bad Bunny", "Norteño"]];
+
+  /* Weekly schedule, from the design. Hours are 24-hour clock, Knoxville time. */
+  var SHOWS = [
+    { s: 7, e: 10, name: "El Show de La Tremenda", host: "con Ally · en vivo y local", tag: "Local" },
+    { s: 10, e: 12, name: "El Show del Terrible", host: "Show sindicado", tag: "Sindicado" },
+    { s: 12, e: 14, name: "La mejor música en tu idioma", host: "Regional mexicano y tropical", tag: "Música" },
+    { s: 14, e: 17, name: "Voces de La Líder", host: "con Mercedes Cuevas", tag: "Local" },
+    { s: 17, e: 20, name: "Erazno y La Chocolata", host: "El show hispano #1 de la radio", tag: "Sindicado" },
+    { s: 20, e: 24, name: "La Líder de noche", host: "Música toda la noche", tag: "Música" },
+    { s: 0, e: 7, name: "La Líder de madrugada", host: "Música toda la noche", tag: "Música" }
+  ];
+
+  function fmt(h) { var ap = h >= 12 && h < 24 ? "PM" : "AM"; var x = h % 12; if (x === 0) x = 12; return x + " " + ap; }
+  function store(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem("ll_" + k)); localStorage.setItem("ll_" + k, JSON.stringify(v)); } catch (e) { return null; } }
+  function telHref(p) { return "tel:+1" + String(p || "").replace(/\D/g, "").slice(-10); }
+
+  var settings = store("settings") || { avisos_concursos: true, avisos_shows: true, despertador: false, ahorro_datos: false };
+  var np = null; // live song data from Radio.co: {title, artist, art, history:[{title, artist}]}
+  var st = { playing: false, loading: false, song: 0, secs: 0, liked: {}, bells: store("bells") || { 3: true, 4: true }, day: new Date().getDay(), entries: store("entries") || { d: "", n: 0 }, recent: [1, 2] };
+  function current() { var h = new Date().getHours(); for (var i = 0; i < SHOWS.length; i++) if (h >= SHOWS[i].s && h < SHOWS[i].e) return SHOWS[i]; return SHOWS[0]; }
+
+  var toastT;
+  function toast(m) { var t = $("toast"); t.textContent = m; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove("show"); }, 2800); }
+
+  /* ---------- Setup from config ---------- */
+  if (C.CHRISTMAS) document.body.classList.add("xmas");
+  $("demo-tag").textContent = (C.CHRISTMAS ? "¡Feliz Navidad desde La Líder 93.5!" : "La Líder 93.5 FM · Knoxville") + (LIVE ? "" : " · Versión de prueba");
+  document.querySelectorAll("[data-link]").forEach(function (a) { if (C[a.dataset.link]) a.href = C[a.dataset.link]; });
+  document.querySelectorAll("[data-tel]").forEach(function (a) { a.href = telHref(C[a.dataset.tel]); });
+  document.querySelectorAll("[data-text]").forEach(function (s) { s.textContent = C[s.dataset.text] || ""; });
+  $("demo-key-note").innerHTML = C.RAFFLE_ENDPOINT ? "" : "Versión de prueba: la palabra clave es <b>" + (C.DEMO_KEYWORD || "") + "</b> y las participaciones no se envían. ";
+  $("version").textContent = "Versión " + APP_VERSION + (LIVE ? "" : " (prueba)");
+
+  /* ---------- Navigation ---------- */
+  var curView = "envivo";
+  function go(v) {
+    document.querySelectorAll("main").forEach(function (m) { m.classList.add("hidden"); });
+    $("v-" + v).classList.remove("hidden"); $("v-" + v).scrollTop = 0;
+    var tab = { concurso: "comunidad", listo: "comunidad", carro: "mas" }[v] || v;
+    document.querySelectorAll("nav button").forEach(function (b) { b.classList.toggle("act", b.dataset.tab === tab); if (b.dataset.tab === tab) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
+    curView = v; renderMini();
+    if (v === "concurso") renderCount();
+  }
+
+  /* ---------- Now playing ---------- */
+  function renderNow() {
+    var sh = current();
+    $("hero-show").textContent = sh.name; $("hero-host").textContent = sh.host; $("hero-time").textContent = fmt(sh.s) + " – " + fmt(sh.e);
+    var title, artist;
+    if (LIVE && np) { title = np.title; artist = np.artist || sh.name; }
+    else if (LIVE) { title = sh.name; artist = "La mejor música latina"; }
+    else { var s = SONGS[st.song]; title = s[0]; artist = s[1]; }
+    $("np-title").textContent = title; $("np-artist").textContent = artist;
+    $("car-title").textContent = title; $("car-artist").textContent = artist; $("car-show").textContent = sh.name;
+    $("mini-title").textContent = title + " · " + artist;
+    var lk = !!st.liked[st.song]; $("like").classList.toggle("on", lk); $("like").setAttribute("aria-pressed", lk);
+    var r = $("recent"), hdr = r.previousElementSibling;
+    var list = LIVE ? (np ? np.history.slice(0, 3).map(function (h) { return [h.title, h.artist, ""]; }) : []) : st.recent.slice(0, 3).map(function (i) { return SONGS[i]; });
+    r.classList.toggle("hidden", !list.length); hdr.classList.toggle("hidden", !list.length);
+    r.innerHTML = "";
+    list.forEach(function (x, n) {
+      var d = document.createElement("div"); d.className = "row";
+      d.innerHTML = '<div class="thumb"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></div><div class="t"><b></b><span></span></div><time></time>';
+      d.querySelector("b").textContent = x[0]; d.querySelector("span").textContent = x[2] ? x[1] + " · " + x[2] : x[1]; d.querySelector("time").textContent = LIVE ? "" : "hace " + (4 + n * 4) + " min"; r.appendChild(d);
+    });
+    updateMediaSession();
+  }
+
+  /* ---------- Live stream ---------- */
+  var audio = $("stream"), retries = 0;
+  function updateMediaSession() {
+    if (!("mediaSession" in navigator) || !window.MediaMetadata) return;
+    var sh = current();
+    try {
+      navigator.mediaSession.metadata = new MediaMetadata({ title: np ? np.title : "La Líder 93.5 FM", artist: np ? (np.artist || sh.name) : sh.name, album: "En vivo · Knoxville", artwork: [{ src: "assets/logo.png", sizes: "256x256", type: "image/png" }] });
+      navigator.mediaSession.setActionHandler("play", function () { if (!st.playing) toggle(); });
+      navigator.mediaSession.setActionHandler("pause", function () { if (st.playing) toggle(); });
+    } catch (e) {}
+  }
+  function startStream() {
+    st.loading = true; renderPlay();
+    // Always reload the link so listeners hear what is live now, not what was buffered.
+    var url = settings.ahorro_datos && C.LOW_DATA_STREAM_URL ? C.LOW_DATA_STREAM_URL : C.STREAM_URL;
+    audio.src = url + (url.indexOf("?") < 0 ? "?" : "&") + "t=" + Date.now();
+    var p = audio.play();
+    if (p && p.catch) p.catch(function () { st.playing = false; st.loading = false; renderPlay(); toast("No se pudo conectar. Revisa tu internet e intenta otra vez."); });
+  }
+  function stopStream() { audio.pause(); audio.removeAttribute("src"); audio.load(); }
+  audio.addEventListener("playing", function () { st.loading = false; retries = 0; renderPlay(); });
+  audio.addEventListener("waiting", function () { st.loading = true; renderPlay(); });
+  function onStreamError() {
+    if (!st.playing) return;
+    if (retries < 3) { retries++; setTimeout(function () { if (st.playing) startStream(); }, 1500 * retries); }
+    else { st.playing = false; st.loading = false; renderPlay(); toast("Se perdió la señal. Toca play para intentar otra vez."); }
+  }
+  audio.addEventListener("error", onStreamError);
+  audio.addEventListener("ended", onStreamError);
+
+  function toggle() {
+    st.playing = !st.playing;
+    if (LIVE) { if (st.playing) startStream(); else { stopStream(); st.loading = false; } }
+    else if (st.playing) toast("Versión de prueba: aquí sonará La Líder en vivo");
+    renderPlay();
+  }
+  function renderPlay() {
+    var p = st.playing; document.body.classList.toggle("playing", p && !st.loading);
+    [$("play"), $("car-play")].forEach(function (b) { b.innerHTML = p ? PAUSE : PLAY; b.setAttribute("aria-label", p ? "Pausar" : "Escuchar en vivo"); });
+    $("play").classList.toggle("loading", st.loading);
+    $("mini-play").innerHTML = p ? PAUSE.replace(/34/g, "22") : PLAY.replace(/36/g, "22");
+    var m = Math.floor(st.secs / 60), s = st.secs % 60;
+    $("elapsed").textContent = p ? (st.loading ? "Conectando…" : "Escuchando · " + m + ":" + (s < 10 ? "0" : "") + s) : (st.secs ? "En pausa" : "Toca para escuchar");
+    renderMini();
+  }
+  function renderMini() { $("mini").classList.toggle("hidden", !(st.playing && curView !== "envivo" && curView !== "carro")); }
+  setInterval(function () {
+    if (!st.playing || st.loading) return; st.secs++;
+    if (!LIVE && st.secs % 25 === 0) { st.recent.unshift(st.song); st.song = (st.song + 1) % SONGS.length; st.recent = st.recent.filter(function (i) { return i !== st.song; }); renderNow(); }
+    renderPlay();
+  }, 1000);
+  setInterval(renderNow, 60000); // keep the show name current as hours change
+
+  /* Song titles from Radio.co. Their titles look like "Artist - Song". */
+  function splitTitle(t) { var i = String(t || "").indexOf(" - "); return i > 0 ? { artist: t.slice(0, i).trim(), title: t.slice(i + 3).trim() } : { artist: "", title: String(t || "").trim() }; }
+  function loadNowPlaying() {
+    if (!LIVE || !C.NOWPLAYING_URL) return;
+    fetch(C.NOWPLAYING_URL, { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (d) {
+      var cur = d && d.current_track; if (!cur || !cur.title) return;
+      var c = splitTitle(cur.title);
+      var hist = (d.history || []).map(function (h) { return splitTitle(h.title); }).filter(function (h) { return h.title && h.title !== c.title; });
+      np = { title: c.title, artist: c.artist, history: hist };
+      renderNow();
+    }).catch(function () {}); // keep showing the program name
+  }
+  loadNowPlaying(); setInterval(loadNowPlaying, 30000);
+
+  /* ---------- Schedule ---------- */
+  function renderDays() {
+    var n = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"], d = $("days"); d.innerHTML = "";
+    n.forEach(function (x, i) { var b = document.createElement("button"); b.className = "day" + (i === st.day ? " sel" : ""); b.textContent = x; b.setAttribute("aria-pressed", i === st.day); b.onclick = function () { st.day = i; renderDays(); renderSlots(); }; d.appendChild(b); });
+  }
+  function renderSlots() {
+    var w = $("slots"); w.innerHTML = ""; var now = current(), today = st.day === new Date().getDay();
+    SHOWS.slice(0, 6).forEach(function (sh, i) {
+      var isNow = today && sh === now; var on = !!st.bells[i]; var el = document.createElement("div"); el.className = "slot" + (isNow ? " now" : "");
+      el.innerHTML = '<div class="hr"><b></b><span></span></div><div class="info">' + (isNow ? "<small>EN VIVO AHORA</small>" : "") + "<b></b><span></span></div>";
+      el.querySelector(".hr b").textContent = fmt(sh.s); el.querySelector(".hr span").textContent = "a " + fmt(sh.e); el.querySelector(".info b").textContent = sh.name; el.querySelector(".info span").textContent = sh.host;
+      var b = document.createElement("button");
+      if (isNow) { b.className = "bell"; b.setAttribute("aria-label", "Escuchar ahora"); b.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z"/></svg>'; b.onclick = function () { if (!st.playing) toggle(); go("envivo"); }; }
+      else {
+        b.className = "bell" + (on ? " on" : ""); b.setAttribute("aria-label", "Recordarme: " + sh.name); b.setAttribute("aria-pressed", on);
+        b.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="' + (on ? "currentColor" : "none") + '" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" fill="none"/></svg>';
+        // DEMO: the choice is saved, but the reminder itself needs notifications (docs/PLAN.md part 4).
+        b.onclick = function () { st.bells[i] = !st.bells[i]; store("bells", st.bells); renderSlots(); toast(st.bells[i] ? "Guardado: " + sh.name + ". Los avisos llegan pronto." : "Aviso quitado"); };
+      }
+      el.appendChild(b); w.appendChild(el);
+    });
+  }
+
+  /* ---------- Christmas raffle ---------- */
+  function today() { var d = new Date(); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); }
+  var MAX = C.MAX_ENTRIES_PER_DAY || 3;
+  function renderCount() { if (st.entries.d !== today()) st.entries = { d: today(), n: 0 }; $("f-count").textContent = st.entries.n + " de " + MAX; }
+  function entryOk(name) {
+    st.entries.n++; store("entries", st.entries);
+    $("ok-title").textContent = "¡Ya estás participando, " + name.split(" ")[0] + "!";
+    $("ok-id").textContent = "Participación " + st.entries.n + " de " + MAX + " hoy · " + new Date().toLocaleTimeString("es-US", { hour: "numeric", minute: "2-digit" });
+    $("f-key").value = ""; go("listo");
+  }
+  $("cform").addEventListener("submit", function (e) {
+    e.preventDefault(); var err = $("f-err"); renderCount();
+    var k = $("f-key").value.trim().toUpperCase(), n = $("f-name").value.trim(), t = $("f-tel").value.replace(/\D/g, "");
+    if (!k) return err.textContent = "Escribe la palabra clave.";
+    if (!C.RAFFLE_ENDPOINT && k !== String(C.DEMO_KEYWORD || "").toUpperCase()) return err.textContent = "Esa no es la palabra de hoy. Escucha a Ally y vuelve a intentar.";
+    if (n.length < 3) return err.textContent = "Escribe tu nombre completo.";
+    if (t.length < 10) return err.textContent = "Escribe un teléfono de 10 dígitos.";
+    if (!$("f-ok").checked) return err.textContent = "Acepta las reglas oficiales para participar.";
+    if (st.entries.n >= MAX) return err.textContent = "Ya usaste tus " + MAX + " participaciones de hoy. Vuelve mañana.";
+    err.textContent = "";
+    if (!C.RAFFLE_ENDPOINT) return entryOk(n); // DEMO: nothing is sent
+    var btn = $("f-send"); btn.disabled = true; btn.textContent = "Enviando…";
+    // text/plain avoids an extra permission check that Google Apps Script does not answer.
+    fetch(C.RAFFLE_ENDPOINT, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ type: "raffle", keyword: k, name: n, phone: t, optIn: true, sentAt: new Date().toISOString(), app: "android-" + APP_VERSION }) })
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        if (res && res.ok) entryOk(n);
+        else if (res && res.error === "keyword") err.textContent = "Esa no es la palabra de hoy. Escucha a Ally y vuelve a intentar.";
+        else if (res && res.error === "limit") err.textContent = "Ya usaste tus participaciones de hoy. Vuelve mañana.";
+        else err.textContent = "No se pudo enviar. Intenta otra vez en un momento.";
+      })
+      .catch(function () { err.textContent = "No se pudo enviar. Revisa tu internet e intenta otra vez."; })
+      .then(function () { btn.disabled = false; btn.textContent = "Participar"; });
+  });
+
+  /* ---------- Audio greeting ---------- */
+  var rec = null, recChunks = [], recBlob = null, recT, recS = 0, recStream = null;
+  var MAXS = C.GREETING_MAX_SECONDS || 30;
+  $("rec-note").textContent = C.GREETINGS_ENDPOINT ? "Tu saludo llega a la cabina de La Líder." : "Versión de prueba: puedes grabar y escucharte, pero el saludo no se envía.";
+  function openSheet(id) { $(id).classList.add("open"); }
+  function stopMic() { if (recStream) { recStream.getTracks().forEach(function (t) { t.stop(); }); recStream = null; } }
+  function resetRec() { clearInterval(recT); $("rec-btn").classList.remove("on"); recS = 0; recBlob = null; $("rec-time").textContent = "0:00"; $("rec-send").disabled = true; $("rec-preview").classList.add("hidden"); $("rec-preview").removeAttribute("src"); }
+  function closeSheets() { document.querySelectorAll(".sheet-bg").forEach(function (s) { s.classList.remove("open"); }); if (rec && rec.state === "recording") rec.stop(); stopMic(); resetRec(); }
+  function stopRecording() { clearInterval(recT); $("rec-btn").classList.remove("on"); if (rec && rec.state === "recording") rec.stop(); }
+  $("open-rec").onclick = function () { openSheet("rec-sheet"); };
+  $("rec-btn").onclick = function () {
+    if ($("rec-btn").classList.contains("on")) return stopRecording();
+    if (!navigator.mediaDevices || !window.MediaRecorder) return toast("Este teléfono no permite grabar desde la app.");
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+      resetRec(); recStream = stream; recChunks = [];
+      rec = new MediaRecorder(stream);
+      rec.ondataavailable = function (ev) { if (ev.data && ev.data.size) recChunks.push(ev.data); };
+      rec.onstop = function () { stopMic(); if (!recChunks.length) return; recBlob = new Blob(recChunks, { type: rec.mimeType || "audio/webm" }); $("rec-preview").src = URL.createObjectURL(recBlob); $("rec-preview").classList.remove("hidden"); $("rec-send").disabled = false; };
+      rec.start(); $("rec-btn").classList.add("on");
+      recT = setInterval(function () { recS++; $("rec-time").textContent = "0:" + (recS < 10 ? "0" : "") + recS; if (recS >= MAXS) stopRecording(); }, 1000);
+    }).catch(function () { toast("Para grabar, permite el micrófono en los ajustes del teléfono."); });
+  };
+  $("rec-send").onclick = function () {
+    if (!recBlob) return;
+    if (!C.GREETINGS_ENDPOINT) { closeSheets(); return toast("Versión de prueba: el saludo no se envió."); }
+    var btn = $("rec-send"); btn.disabled = true; btn.textContent = "Enviando…";
+    var fr = new FileReader();
+    fr.onload = function () {
+      fetch(C.GREETINGS_ENDPOINT, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ type: "greeting", mimeType: recBlob.type, seconds: recS, audioBase64: String(fr.result).split(",")[1], sentAt: new Date().toISOString(), app: "android-" + APP_VERSION }) })
+        .then(function (r) { return r.json(); })
+        .then(function (res) { if (res && res.ok) { closeSheets(); toast("¡Saludo enviado a la cabina!"); } else toast("No se pudo enviar. Intenta otra vez."); })
+        .catch(function () { toast("No se pudo enviar. Revisa tu internet."); })
+        .then(function () { btn.disabled = false; btn.textContent = "Enviar a la cabina"; });
+    };
+    fr.readAsDataURL(recBlob);
+  };
+  $("open-rules").onclick = function (e) { e.preventDefault(); openSheet("rules-sheet"); };
+  document.querySelectorAll(".sheet-bg").forEach(function (s) { s.addEventListener("click", function (e) { if (e.target === s || e.target.hasAttribute("data-close")) closeSheets(); }); });
+
+  /* ---------- Everything else ---------- */
+  document.addEventListener("click", function (e) { var g = e.target.closest("[data-go]"); if (g) { go(g.dataset.go); return; } var t = e.target.closest("[data-toast]"); if (t) toast(t.dataset.toast); });
+  $("play").onclick = toggle; $("car-play").onclick = toggle; $("mini-play").onclick = toggle;
+  $("like").onclick = function () { st.liked[st.song] = !st.liked[st.song]; renderNow(); toast(st.liked[st.song] ? "Te gusta esta canción" : "Quitado de tus favoritas"); };
+  $("share").onclick = function () {
+    var msg = LIVE ? "Estoy escuchando La Líder 93.5 FM en vivo. " + (C.WEBSITE || "") : "Estoy escuchando " + SONGS[st.song][0] + " de " + SONGS[st.song][1] + " en La Líder 93.5";
+    if (navigator.share) { navigator.share({ text: msg }).catch(function () {}); return; }
+    try { navigator.clipboard.writeText(msg).then(function () { toast("Copiado para compartir"); }, function () { toast(msg); }); } catch (x) { toast(msg); }
+  };
+  document.querySelectorAll(".switch").forEach(function (s) {
+    var k = s.dataset.setting, set = function (on) { s.classList.toggle("on", on); s.setAttribute("aria-pressed", on); };
+    set(!!settings[k]);
+    s.onclick = function () {
+      settings[k] = !settings[k]; store("settings", settings); set(settings[k]);
+      if (k === "ahorro_datos" && st.playing && LIVE) startStream(); // switch quality right away
+    };
+  });
+  try { var hd = new Date().toLocaleDateString("es-US", { weekday: "long", day: "numeric", month: "long" }); $("hdr-date").textContent = hd.charAt(0).toUpperCase() + hd.slice(1); } catch (e) {}
+
+  renderNow(); renderPlay(); renderDays(); renderSlots(); go("envivo");
+})();
