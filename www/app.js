@@ -93,19 +93,45 @@
       navigator.mediaSession.setActionHandler("pause", function () { if (st.playing) toggle(); });
     } catch (e) {}
   }
+  // In the phone app, the sound plays in a native player that keeps going with the
+  // screen off, shows lock-screen controls and appears in Android Auto.
+  var CAP = window.Capacitor, Radio = null;
+  try { if (CAP && CAP.isNativePlatform && CAP.isNativePlatform() && CAP.registerPlugin) Radio = CAP.registerPlugin("LiveRadio"); } catch (e) { Radio = null; }
+  function streamUrl() { return settings.ahorro_datos && C.LOW_DATA_STREAM_URL ? C.LOW_DATA_STREAM_URL : C.STREAM_URL; }
+
   function startStream() {
     st.loading = true; renderPlay();
+    var url = streamUrl();
+    if (Radio) {
+      Radio.play({ url: url, subtitle: current().name + " · En vivo" }).catch(function () { st.playing = false; st.loading = false; renderPlay(); toast("No se pudo conectar. Revisa tu internet e intenta otra vez."); });
+      return;
+    }
     // Always reload the link so listeners hear what is live now, not what was buffered.
-    var url = settings.ahorro_datos && C.LOW_DATA_STREAM_URL ? C.LOW_DATA_STREAM_URL : C.STREAM_URL;
     audio.src = url + (url.indexOf("?") < 0 ? "?" : "&") + "t=" + Date.now();
     var p = audio.play();
     if (p && p.catch) p.catch(function () { st.playing = false; st.loading = false; renderPlay(); toast("No se pudo conectar. Revisa tu internet e intenta otra vez."); });
   }
-  function stopStream() { audio.pause(); audio.removeAttribute("src"); audio.load(); }
+  function stopStream() {
+    if (Radio) { Radio.stop().catch(function () {}); return; }
+    audio.pause(); audio.removeAttribute("src"); audio.load();
+  }
+  if (Radio) {
+    // Keep the play button in step with the native player (lock screen, car, headphones).
+    var onNative = function (s) {
+      if (!s) return;
+      var wasPlaying = st.playing;
+      st.playing = !!s.playWhenReady;
+      st.loading = st.playing && (!!s.buffering || (!!s.idle && !s.playing));
+      if (wasPlaying && !st.playing && s.gaveUp) toast("Se perdió la señal. Toca play para intentar otra vez.");
+      renderPlay();
+    };
+    Radio.addListener("state", onNative);
+    Radio.getState().then(onNative).catch(function () {});
+  }
   audio.addEventListener("playing", function () { st.loading = false; retries = 0; renderPlay(); });
   audio.addEventListener("waiting", function () { st.loading = true; renderPlay(); });
   function onStreamError() {
-    if (!st.playing) return;
+    if (!st.playing || Radio) return;
     if (retries < 3) { retries++; setTimeout(function () { if (st.playing) startStream(); }, 1500 * retries); }
     else { st.playing = false; st.loading = false; renderPlay(); toast("Se perdió la señal. Toca play para intentar otra vez."); }
   }

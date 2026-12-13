@@ -24,17 +24,21 @@ a web page, not Android code. The same pages can later become the iPhone app.
 
 ## Still to finish (marked in the app where it's still a demo)
 
-### 1. Live stream (wired, not yet tested on a phone)
+### 1. Live stream
 - The play button uses La Líder's Radio.co links: the standard 128 kbps stream, or the
   32 kbps mobile stream when the listener turns on **Ahorro de datos** in Más > Ajustes.
-- It reconnects by itself if the signal drops, and shows controls on the lock screen.
+- **In the phone app the sound plays in a native Android player** (the `RadioService`
+  in `android/app/src/main/java/com/app/lalider/`). It keeps playing with the screen
+  off or other apps open, shows controls in the notification and lock screen, pauses
+  when headphones are unplugged, and reconnects by itself up to 5 times if the signal
+  drops. (The first test version used a web player, which Android stopped after a
+  while; that's what Mercedes saw on Dec 12.)
+- **Android Auto:** the same player lists "La Líder 93.5 FM" on the car screen. The
+  car draws that screen itself, with the station logo and a play button. A test
+  version installed from GitHub only shows in the car after turning on "Unknown
+  sources" in Android Auto's developer settings; the Google Play version shows normally.
 - **"Sonando ahora" and "Ya sonó"** read the song titles from Radio.co's public station
   status. If that ever fails, the app shows the program name instead.
-- **To check on the first test install:** the stream plays, song titles show, and it
-  keeps playing with the screen off.
-- **Playing with the screen off / app in the background:** Android can stop a web
-  player after a while in the background. The next piece is a small native Android
-  "media service" so La Líder keeps playing like Spotify does, and shows in Android Auto.
 - The broadcaster connection details (the password the studio uses to send audio to
   Radio.co) are never needed in the app.
 
