@@ -90,11 +90,9 @@ Nothing is uploaded to Google Play or the App Store without your yes.
 Your Apple developer enrollment is in progress. Once it's approved, the same pages
 become the iPhone app with `npx cap add ios`, built on a Mac or a cloud Mac service.
 
-## Images still needed
-The design's own images could not be copied over, so simple stand-ins are in
-`www/assets/`. Replace them with the real files, keeping the same names:
-- `logo-main.png` (the full La Líder 93.5 FM logo)
-- `logo.png` (round/square logo for "Sonando ahora" and Facebook card)
-- `heart-only.png` (the heart used as a light watermark)
-- `xmas-hero.jpg`, `xmas-pine.jpg` (Christmas photos; optional)
-- App icon: a 1024 x 1024 logo for the phone's home screen.
+## Images
+All the station's pictures are in `www/assets/`: the main logo, the round logo (also
+the app's phone icon), the heart, and the two Christmas photos (red berries for the
+live card, pine tree with lights for the raffle card). The launch screen shows the
+main logo on white. To turn off the Christmas look after the season, set
+`CHRISTMAS: false` in `www/config.js`.
