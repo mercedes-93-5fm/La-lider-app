@@ -1,0 +1,50 @@
+# Builds the signed file for Google Play (an .aab), only when you press
+# "Run workflow" on the Actions tab. It signs with the upload key kept in the
+# repository's secrets (UPLOAD_KEYSTORE_BASE64 and UPLOAD_KEYSTORE_PASSWORD).
+# Download it from the finished run, under "Artifacts", and upload it in
+# Play Console. Nothing is sent to Google Play by this workflow.
+name: Build Google Play release
+
+on:
+  workflow_dispatch:
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Check the upload key secrets are there
+        env:
+          KS: ${{ secrets.UPLOAD_KEYSTORE_BASE64 }}
+          PW: ${{ secrets.UPLOAD_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KS" ] || [ -z "$PW" ]; then echo "Add UPLOAD_KEYSTORE_BASE64 and UPLOAD_KEYSTORE_PASSWORD in Settings > Secrets and variables > Actions."; exit 1; fi
+      - name: Put the upload key in place
+        env:
+          KS: ${{ secrets.UPLOAD_KEYSTORE_BASE64 }}
+        run: echo "$KS" | base64 -d > "$RUNNER_TEMP/upload.p12"
+      - name: Install
+        run: npm ci
+      - name: Copy the app pages into the Android project
+        run: npx cap sync android
+      - name: Build signed release
+        working-directory: android
+        env:
+          UPLOAD_KEYSTORE_FILE: ${{ runner.temp }}/upload.p12
+          UPLOAD_KEYSTORE_PASSWORD: ${{ secrets.UPLOAD_KEYSTORE_PASSWORD }}
+        run: ./gradlew bundleRelease --no-daemon
+      - name: Remove the key file
+        if: always()
+        run: rm -f "$RUNNER_TEMP/upload.p12"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: la-lider-google-play-aab
+          path: android/app/build/outputs/bundle/release/app-release.aab

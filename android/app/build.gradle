@@ -31,6 +31,17 @@ android {
             keyAlias "prueba"
             keyPassword "android"
         }
+        // Google Play upload key. Only the "Build Google Play release" workflow sets
+        // these, from the repository's secrets. Nothing secret is stored in this file.
+        if (System.getenv("UPLOAD_KEYSTORE_FILE")) {
+            upload {
+                storeFile file(System.getenv("UPLOAD_KEYSTORE_FILE"))
+                storeType "pkcs12"
+                storePassword System.getenv("UPLOAD_KEYSTORE_PASSWORD")
+                keyAlias "upload"
+                keyPassword System.getenv("UPLOAD_KEYSTORE_PASSWORD")
+            }
+        }
     }
     buildTypes {
         debug {
@@ -40,6 +51,7 @@ android {
             versionNameSuffix "-prueba"
         }
         release {
+            if (System.getenv("UPLOAD_KEYSTORE_FILE")) signingConfig signingConfigs.upload
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
