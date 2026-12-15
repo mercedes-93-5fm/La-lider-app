@@ -11,10 +11,9 @@ android {
         applicationId "com.app.lalider"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        // PENDING: versionCode must be HIGHER than the current La Líder app's
-        // number on Google Play (Play Console > App bundle explorer shows it).
-        versionCode 200
-        versionName "2.0.0"
+        // Must be higher than the last version sent to Google Play (200 = 2.0.0).
+        versionCode 201
+        versionName "2.0.1"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -46,14 +45,20 @@ android {
     buildTypes {
         debug {
             signingConfig signingConfigs.prueba
+            // Test builds are shrunk and scrambled the same way as the Play file,
+            // so a phone test also checks that nothing broke.
+            minifyEnabled true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             // Test builds install next to the current Play app instead of clashing with it.
             applicationIdSuffix ".prueba"
             versionNameSuffix "-prueba"
         }
         release {
             if (System.getenv("UPLOAD_KEYSTORE_FILE")) signingConfig signingConfigs.upload
-            minifyEnabled false
-            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            // Shrink and scramble the code (Google Play asks for this). The map that
+            // turns crash reports back into readable code goes inside the Play file.
+            minifyEnabled true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
 }
