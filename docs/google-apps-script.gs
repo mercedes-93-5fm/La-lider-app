@@ -6,14 +6,13 @@
  *  1. Use the Google Sheet "La Líder app · Sorteo y saludos" (already made in your
  *     Drive). Entries land in its "Sorteo" tab: name, phone and email. No keyword.
  *  2. (Step removed: the raffle no longer uses a keyword.)
- *  3. Make a Google Drive folder called "Saludos La Líder" and copy its ID
- *     (the long code at the end of the folder's web address) into FOLDER_ID below.
+ *  3. Done: the Drive folder "Saludos La Líder" was made and its ID is filled in below.
  *  4. In the Sheet: Extensions > Apps Script. Paste this whole file. Save.
  *  5. Deploy > New deployment > Web app. "Execute as: Me", "Who has access: Anyone".
  *  6. Copy the web app link (ends in /exec) into config.js as
  *     RAFFLE_ENDPOINT and GREETINGS_ENDPOINT (the same link works for both).
  */
-var FOLDER_ID = "PEGA_AQUI_EL_ID_DE_LA_CARPETA";
+var FOLDER_ID = "1LAUEpTBUTfXOjuSoTBlQN65ounnKJMnA"; // Drive folder "Saludos La Líder"
 var MAX_PER_PHONE_PER_DAY = 3;
 
 function doPost(e) {
