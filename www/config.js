@@ -24,14 +24,14 @@ window.LA_LIDER_CONFIG = {
    * Where each entry is sent (name, phone, email, time). No keyword.
    * See docs/PLAN.md, part 2, for the free Google Sheets option.
    * EMPTY = DEMO: entries are only counted on the phone, sent nowhere. */
-  RAFFLE_ENDPOINT: "",
+  RAFFLE_ENDPOINT: "https://script.google.com/macros/s/AKfycbzqzxp99pzDz3MkjKakR14eHPhxormQdIZNloPUH6YC1tKIRIs2IvBqj1Fu0SHYbD70KA/exec",
 
   MAX_ENTRIES_PER_DAY: 3,
 
   /* 3. AUDIO GREETINGS -----------------------------------------------
    * Where recorded greetings (up to 30 seconds) are uploaded.
    * EMPTY = DEMO: the phone records, but nothing is sent.             */
-  GREETINGS_ENDPOINT: "",
+  GREETINGS_ENDPOINT: "https://script.google.com/macros/s/AKfycbzqzxp99pzDz3MkjKakR14eHPhxormQdIZNloPUH6YC1tKIRIs2IvBqj1Fu0SHYbD70KA/exec",
   GREETING_MAX_SECONDS: 30,
 
   /* 4. STATION DETAILS (shown in the app) ----------------------------*/
