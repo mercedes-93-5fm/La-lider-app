@@ -5,6 +5,8 @@
 (function () {
   var C = window.LA_LIDER_CONFIG || {};
   var APP_VERSION = "2.0.0";
+  function appTag() { var c = window.Capacitor; return ((c && c.getPlatform && c.getPlatform()) || "web") + "-" + APP_VERSION; }
+  if (window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform() === "ios") document.documentElement.classList.add("ios");
   var LIVE = !!C.STREAM_URL;
   var $ = function (id) { return document.getElementById(id); };
 
@@ -233,7 +235,7 @@
     if (!C.RAFFLE_ENDPOINT) return entryOk(n); // DEMO: nothing is sent
     var btn = $("f-send"); btn.disabled = true; btn.textContent = "Enviando…";
     // text/plain avoids an extra permission check that Google Apps Script does not answer.
-    fetch(C.RAFFLE_ENDPOINT, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ type: "raffle", name: n, phone: t, email: m, optIn: $("f-news").checked, sentAt: new Date().toISOString(), app: "android-" + APP_VERSION }) })
+    fetch(C.RAFFLE_ENDPOINT, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ type: "raffle", name: n, phone: t, email: m, optIn: $("f-news").checked, sentAt: new Date().toISOString(), app: appTag() }) })
       .then(function (r) { return r.json(); })
       .then(function (res) {
         if (res && res.ok) entryOk(n);
@@ -272,7 +274,7 @@
     var btn = $("rec-send"); btn.disabled = true; btn.textContent = "Enviando…";
     var fr = new FileReader();
     fr.onload = function () {
-      fetch(C.GREETINGS_ENDPOINT, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ type: "greeting", mimeType: recBlob.type, seconds: recS, audioBase64: String(fr.result).split(",")[1], sentAt: new Date().toISOString(), app: "android-" + APP_VERSION }) })
+      fetch(C.GREETINGS_ENDPOINT, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ type: "greeting", mimeType: recBlob.type, seconds: recS, audioBase64: String(fr.result).split(",")[1], sentAt: new Date().toISOString(), app: appTag() }) })
         .then(function (r) { return r.json(); })
         .then(function (res) { if (res && res.ok) { closeSheets(); toast("¡Saludo enviado a la cabina!"); } else toast("No se pudo enviar. Intenta otra vez."); })
         .catch(function () { toast("No se pudo enviar. Revisa tu internet."); })

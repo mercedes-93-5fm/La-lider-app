@@ -170,3 +170,5 @@ main,nav,.mini,.demo-tag{position:relative;z-index:1}
 /* Local news headlines */
 a.card.news{text-decoration:none;color:var(--ink);margin-bottom:10px;gap:12px}
 a.card.news .t b{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+/* iPhone: the car screen preview is for Android Auto only (CarPlay comes later). */
+.ios .only-android{display:none !important}

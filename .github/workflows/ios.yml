@@ -1,0 +1,75 @@
+# Builds the iPhone version of the app on a Mac that GitHub provides, every time
+# the code changes. No Apple account is needed for this check.
+# It also takes App Store screenshots on an iPhone 6.9" simulator and saves them
+# on the branch "ios-capturas" (folder capturas/).
+# The real App Store upload is done in Xcode by whoever owns the Apple account:
+# see docs/IPHONE-APP-STORE.md.
+name: Build iPhone app
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["android/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Xcode version
+        run: xcodebuild -version
+      - name: Install
+        run: npm ci
+      - name: Copy the app pages into the iPhone project
+        run: npx cap sync ios
+      - name: Build for a real iPhone (Release, unsigned)
+        run: |
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' \
+            -derivedDataPath build/device CODE_SIGNING_ALLOWED=NO build | tail -n 40
+      - name: Build for the iPhone simulator (test build)
+        run: |
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build/sim CODE_SIGNING_ALLOWED=NO build | tail -n 40
+      - name: App Store screenshots (iPhone 6.9 inch)
+        run: |
+          set -e
+          DEV=$(xcrun simctl list devices available | grep -E "iPhone [0-9]+ Pro Max" | tail -n 1 | sed -E 's/.*\(([0-9A-F-]{36})\).*/\1/')
+          echo "Simulator: $DEV"
+          xcrun simctl boot "$DEV"
+          xcrun simctl bootstatus "$DEV" -b
+          xcrun simctl status_bar "$DEV" override --time "9:41" --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3 || true
+          APP=$(find build/sim/Build/Products -name "App.app" -maxdepth 3 | head -n 1)
+          xcrun simctl install "$DEV" "$APP"
+          mkdir -p capturas
+          n=1
+          for screen in envivo programacion comunidad concurso mas; do
+            xcrun simctl terminate "$DEV" com.app.lalider || true
+            SIMCTL_CHILD_LALIDER_SCREEN="$screen" xcrun simctl launch "$DEV" com.app.lalider
+            sleep 12
+            xcrun simctl io "$DEV" screenshot "capturas/0${n}-${screen}.png"
+            n=$((n+1))
+          done
+          sips -g pixelWidth -g pixelHeight capturas/*.png
+      - uses: actions/upload-artifact@v4
+        with:
+          name: iphone-capturas
+          path: capturas/
+      - name: Save screenshots on the ios-capturas branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan ios-capturas
+          git rm -rf --cached . > /dev/null
+          git add -f capturas/
+          git commit -m "iPhone screenshots from ${GITHUB_SHA::7}"
+          git push -f origin ios-capturas

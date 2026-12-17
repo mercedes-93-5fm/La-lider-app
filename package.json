@@ -6,11 +6,14 @@
   "scripts": {
     "preview": "npx --yes serve www",
     "sync": "npx cap sync android",
-    "open:android": "npx cap open android"
+    "open:android": "npx cap open android",
+    "sync:ios": "npx cap sync ios",
+    "open:ios": "npx cap open ios"
   },
   "dependencies": {
     "@capacitor/android": "^8.7.1",
-    "@capacitor/core": "^8.7.1"
+    "@capacitor/core": "^8.7.1",
+    "@capacitor/ios": "^8.7.1"
   },
   "devDependencies": {
     "@capacitor/cli": "^8.7.1"
