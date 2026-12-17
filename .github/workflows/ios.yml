@@ -62,7 +62,7 @@ jobs:
             xcrun simctl io "$DEV" screenshot "capturas/0${n}-${screen}.png"
             n=$((n+1))
           done
-          xcrun simctl spawn "$DEV" log show --last 5m --style compact --predicate 'eventMessage CONTAINS "LALIDER"' || true
+          echo "== app check log =="; cat "$(xcrun simctl get_app_container "$DEV" com.app.lalider data)/Documents/check.txt" || true
           sips -g pixelWidth -g pixelHeight capturas/*.png
       - uses: actions/upload-artifact@v4
         with:
