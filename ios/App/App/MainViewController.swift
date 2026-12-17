@@ -2,22 +2,26 @@ import UIKit
 import WebKit
 import Capacitor
 
-/// The app's main screen. It is Capacitor's usual web view, plus La Líder's own
-/// radio player (LiveRadioPlugin.swift), which lives inside the app.
 class MainViewController: CAPBridgeViewController {
     override func capacitorDidLoad() {
         bridge?.registerPluginInstance(LiveRadioPlugin())
+    }
+
+    override func webViewConfiguration(for instanceConfiguration: InstanceConfiguration) -> WKWebViewConfiguration {
+        let config = super.webViewConfiguration(for: instanceConfiguration)
         #if DEBUG
-        // Test builds only: the App Store screenshot job (.github/workflows/ios.yml)
-        // opens a given screen with LALIDER_SCREEN=comunidad and similar. Not in the store build.
+        // Used only by the screenshot step of the iPhone build check: opens one tab at start.
         if let raw = ProcessInfo.processInfo.environment["LALIDER_SCREEN"] {
             let screen = raw.filter { $0.isLetter }
             if !screen.isEmpty {
-                let js = "window.addEventListener('load',function(){setTimeout(function(){var b=document.querySelector('[data-go=\(screen)]');if(b)b.click();},1500);});"
-                webView?.configuration.userContentController.addUserScript(
+                let js = """
+                (function(){var s='\(screen)',n=0,ok=0;var t=setInterval(function(){n++;var v=document.getElementById('v-'+s);var b=document.querySelector('nav [data-go='+s+'], [data-go='+s+']');if(v&&b&&n>4){if(v.classList.contains('hidden')){ok=0;b.click();}else if(++ok>=3){clearInterval(t);}}if(n>60)clearInterval(t);},500);})();
+                """
+                config.userContentController.addUserScript(
                     WKUserScript(source: js, injectionTime: .atDocumentEnd, forMainFrameOnly: true))
             }
         }
         #endif
+        return config
     }
 }
