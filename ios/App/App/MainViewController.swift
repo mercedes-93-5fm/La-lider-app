@@ -11,7 +11,10 @@ class MainViewController: CAPBridgeViewController {
         let config = super.webViewConfiguration(for: instanceConfiguration)
         #if DEBUG
         // Used only by the screenshot step of the iPhone build check: opens one tab at start.
-        if let raw = ProcessInfo.processInfo.environment["LALIDER_SCREEN"] {
+        let raw = ProcessInfo.processInfo.environment["LALIDER_SCREEN"]
+            ?? UserDefaults.standard.string(forKey: "lalider_screen")
+        NSLog("LALIDER screen hook: %@", raw ?? "none")
+        if let raw = raw {
             let screen = raw.filter { $0.isLetter }
             if !screen.isEmpty {
                 let js = """

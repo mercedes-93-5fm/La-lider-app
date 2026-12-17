@@ -57,11 +57,12 @@ jobs:
           n=1
           for screen in envivo programacion comunidad concurso mas; do
             xcrun simctl terminate "$DEV" com.app.lalider || true
-            SIMCTL_CHILD_LALIDER_SCREEN="$screen" xcrun simctl launch "$DEV" com.app.lalider
+            SIMCTL_CHILD_LALIDER_SCREEN="$screen" xcrun simctl launch "$DEV" com.app.lalider -lalider_screen "$screen"
             sleep 12
             xcrun simctl io "$DEV" screenshot "capturas/0${n}-${screen}.png"
             n=$((n+1))
           done
+          xcrun simctl spawn "$DEV" log show --last 5m --style compact --predicate 'eventMessage CONTAINS "LALIDER"' || true
           sips -g pixelWidth -g pixelHeight capturas/*.png
       - uses: actions/upload-artifact@v4
         with:
