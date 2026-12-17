@@ -7,18 +7,23 @@ class MainViewController: CAPBridgeViewController {
         bridge?.registerPluginInstance(LiveRadioPlugin())
         #if DEBUG
         MainViewController.checkLog("native: LiveRadio registered")
+        addScreenshotHelper()
         #endif
     }
 
-    override func webViewConfiguration(for instanceConfiguration: InstanceConfiguration) -> WKWebViewConfiguration {
-        let config = super.webViewConfiguration(for: instanceConfiguration)
-        #if DEBUG
-        // Used only by the iPhone build check on GitHub: opens one tab at start for the
-        // App Store screenshots and notes what happened in Documents/check.txt.
+    #if DEBUG
+    // Used only by the iPhone build check on GitHub: opens one tab at start for the
+    // App Store screenshots and notes what happened in Documents/check.txt.
+    // Capacitor sets up the web page before the first load, so scripts go in here.
+    private func addScreenshotHelper() {
+        guard let controller = webView?.configuration.userContentController else {
+            MainViewController.checkLog("native: no web view yet")
+            return
+        }
         let raw = ProcessInfo.processInfo.environment["LALIDER_SCREEN"]
             ?? UserDefaults.standard.string(forKey: "lalider_screen")
         MainViewController.checkLog("native: screen setting = \(raw ?? "none")")
-        config.userContentController.add(CheckLogHandler(), name: "laliderCheck")
+        controller.add(CheckLogHandler(), name: "laliderCheck")
         let screen = (raw ?? "").filter { $0.isLetter }
         let js = """
         (function(){var s='\(screen)',n=0,ok=0;function log(m){try{window.webkit.messageHandlers.laliderCheck.postMessage(m);}catch(e){}}
@@ -27,11 +32,9 @@ class MainViewController: CAPBridgeViewController {
         if(v&&b&&n>4){if(v.classList.contains('hidden')){ok=0;b.click();}else if(++ok>=3){log('js: showing '+s);clearInterval(t);}}
         if(n>60){log('js: gave up on '+s+' v='+!!v+' b='+!!b);clearInterval(t);}},500);})();
         """
-        config.userContentController.addUserScript(
-            WKUserScript(source: js, injectionTime: .atDocumentEnd, forMainFrameOnly: true))
-        #endif
-        return config
+        controller.addUserScript(WKUserScript(source: js, injectionTime: .atDocumentEnd, forMainFrameOnly: true))
     }
+    #endif
 
     #if DEBUG
     static func checkLog(_ line: String) {
