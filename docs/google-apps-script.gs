@@ -48,7 +48,7 @@ function content() {
     ok: true,
     navidad: yes(aj["look de navidad"], true),
     sorteos: rows(ss, "Sorteos").filter(function (r) { return yes(r[0]) && r[1]; }).map(function (r) {
-      return { id: clean(r[1]), titulo: clean(r[2]), texto: clean(r[3]), foto: picture(r[4]), fecha: dateText(r[5]), reglas: clean(r[6]), max: Number(r[7]) || DEFAULT_MAX_PER_DAY };
+      return { id: clean(r[1]), titulo: clean(r[2]), texto: clean(r[3]), foto: picture(r[4]), fecha: dateText(r[5]), reglas: clean(r[6]), max: Number(r[7]) || DEFAULT_MAX_PER_DAY, textoVivo: clean(r[8]) };
     }),
     patrocinadores: rows(ss, "Patrocinadores").filter(function (r) { return yes(r[0]) && r[1]; }).map(function (r) {
       return { nombre: clean(r[1]), texto: clean(r[2]), foto: picture(r[3]), web: link(r[4]), tel: clean(r[5]), donde: where(r[6]) };
@@ -64,7 +64,7 @@ function content() {
 function rows(ss, name) {
   var sh = ss.getSheetByName(name);
   if (!sh || sh.getLastRow() < 2) return [];
-  return sh.getRange(2, 1, sh.getLastRow() - 1, Math.max(sh.getLastColumn(), 8)).getValues();
+  return sh.getRange(2, 1, sh.getLastRow() - 1, Math.max(sh.getLastColumn(), 9)).getValues();
 }
 
 // Ajustes tab: the label in column A, the value in column B.

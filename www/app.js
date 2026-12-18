@@ -368,7 +368,7 @@
     el.innerHTML = "<small></small><b></b><p></p>" + (big ? '<span class="btn" style="align-self:flex-start">Participar</span>' : "");
     el.querySelector("small").textContent = "SORTEO" + (g.fecha ? " · " + g.fecha.toUpperCase() : "");
     el.querySelector("b").textContent = g.titulo || g.id;
-    el.querySelector("p").textContent = (g.texto || "Llena tus datos en la app para participar.") + (big ? "" : " Toca para participar.");
+    el.querySelector("p").textContent = big ? (g.texto || "Llena tus datos en la app para participar.") : ((g.textoVivo || g.texto || "Llena tus datos en la app para participar.") + " Toca para participar.");
     el.onclick = function () { openGiveaway(g); };
     return el;
   }
@@ -377,7 +377,9 @@
     $("c-tag").textContent = "SORTEO" + (g.fecha ? " · " + g.fecha.toUpperCase() : "") + " · SOLO EN LA APP";
     $("c-title").textContent = g.titulo || g.id;
     $("c-text").textContent = g.texto || "Llena tus datos para participar. Escucha La Líder para saber si ganaste.";
-    $("rules-text").textContent = g.reglas || ("Organiza: La Líder WKZX 93.5 FM, Knoxville, Tennessee. Gratis para participar.\nPremio: " + (g.titulo || g.id) + "." + (g.fecha ? "\nFecha del sorteo: " + g.fecha + "." : "") + "\nCómo participar: llenar en la app el formulario con nombre, teléfono y correo electrónico. Máximo " + MAX + " participaciones por persona al día.\nEl ganador se escoge al azar entre las participaciones y se anuncia al aire. Te llamamos al número que pusiste.\nGoogle y Apple no patrocinan ni participan en este concurso.");
+    // The official rules come from the Reglas column. Until that is filled in, show only
+    // the lines the station's rules draft opens and closes with, so there is never a second set.
+    $("rules-text").textContent = g.reglas || "Organiza: LA LIDER LLC, que opera La Líder 93.5 FM (WKZX), Knoxville, TN.\nNo hace falta comprar nada para participar ni para ganar.\nApple Inc. y Google LLC no patrocinan, no apoyan ni organizan este sorteo, y no tienen ninguna relación con él.\nLas reglas completas de este sorteo se publican pronto.";
     renderCount(); go("concurso");
   }
   function sponsorBox(p) {

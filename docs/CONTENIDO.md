@@ -13,6 +13,10 @@ En la columna **Mostrar**, Sí hace que la fila salga en la app y No la esconde.
   mientras el sorteo está activo, porque las participaciones se guardan en una pestaña
   con ese nombre (Entradas - Nombre). La app marca cuántas veces entró cada teléfono.
   Al poner No, la app ya no acepta participaciones para ese sorteo.
+  La columna Reglas lleva las reglas oficiales completas (el borrador está en el Doc
+  Sorteo de la app La Líder: texto y reglas oficiales). La columna I es un texto corto
+  para En Vivo; si se deja vacía, usa la Descripción. Máximo por persona al día en 1
+  si las reglas dicen una participación por persona.
 - **Patrocinadores**: nombre, texto corto, logo, sitio web o teléfono, y dónde sale
   (En Vivo, Comunidad o Los dos). En En Vivo sale uno al azar cada vez.
 - **Avisos**: tarjetas en Comunidad (por ejemplo la colecta de juguetes). El botón llama
