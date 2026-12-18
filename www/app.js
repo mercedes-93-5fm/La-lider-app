@@ -4,7 +4,7 @@
  */
 (function () {
   var C = window.LA_LIDER_CONFIG || {};
-  var APP_VERSION = "2.0.0";
+  var APP_VERSION = "2.1.0";
   function appTag() { var c = window.Capacitor; return ((c && c.getPlatform && c.getPlatform()) || "web") + "-" + APP_VERSION; }
   if (window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform() === "ios") document.documentElement.classList.add("ios");
   var LIVE = !!C.STREAM_URL;
@@ -51,8 +51,11 @@
   function toast(m) { var t = $("toast"); t.textContent = m; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove("show"); }, 2800); }
 
   /* ---------- Setup from config ---------- */
-  if (C.CHRISTMAS) document.body.classList.add("xmas");
-  $("demo-tag").textContent = (C.CHRISTMAS ? "¡Feliz Navidad desde La Líder 93.5!" : "La Líder 93.5 FM · Knoxville") + (LIVE ? "" : " · Versión de prueba");
+  function setXmas(on) {
+    document.body.classList.toggle("xmas", !!on);
+    $("demo-tag").textContent = (on ? "¡Feliz Navidad desde La Líder 93.5!" : "La Líder 93.5 FM · Knoxville") + (LIVE ? "" : " · Versión de prueba");
+  }
+  setXmas(C.CHRISTMAS);
   document.querySelectorAll("[data-link]").forEach(function (a) { if (C[a.dataset.link]) a.href = C[a.dataset.link]; });
   document.querySelectorAll("[data-tel]").forEach(function (a) { a.href = telHref(C[a.dataset.tel]); });
   document.querySelectorAll("[data-text]").forEach(function (s) { s.textContent = C[s.dataset.text] || ""; });
@@ -216,7 +219,12 @@
   /* ---------- Christmas raffle ---------- */
   function today() { var d = new Date(); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); }
   var MAX = C.MAX_ENTRIES_PER_DAY || 3;
-  function renderCount() { if (st.entries.d !== today()) st.entries = { d: today(), n: 0 }; $("f-count").textContent = st.entries.n + " de " + MAX; }
+  var giveaway = null; // the giveaway open on the Concurso screen, from the Sheet
+  function renderCount() {
+    var id = giveaway ? giveaway.id : "";
+    if (st.entries.d !== today() || (st.entries.s || "") !== id) st.entries = { d: today(), n: 0, s: id };
+    $("f-count").textContent = st.entries.n + " de " + MAX;
+  }
   function entryOk(name) {
     st.entries.n++; store("entries", st.entries);
     $("ok-title").textContent = "¡Ya estás participando, " + name.split(" ")[0] + "!";
@@ -235,11 +243,12 @@
     if (!C.RAFFLE_ENDPOINT) return entryOk(n); // DEMO: nothing is sent
     var btn = $("f-send"); btn.disabled = true; btn.textContent = "Enviando…";
     // text/plain avoids an extra permission check that Google Apps Script does not answer.
-    fetch(C.RAFFLE_ENDPOINT, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ type: "raffle", name: n, phone: t, email: m, optIn: $("f-news").checked, sentAt: new Date().toISOString(), app: appTag() }) })
+    fetch(C.RAFFLE_ENDPOINT, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ type: "raffle", name: n, phone: t, email: m, optIn: $("f-news").checked, sentAt: new Date().toISOString(), app: appTag(), sorteo: giveaway ? giveaway.id : undefined }) })
       .then(function (r) { return r.json(); })
       .then(function (res) {
         if (res && res.ok) entryOk(n);
         else if (res && res.error === "limit") err.textContent = "Ya usaste tus participaciones de hoy. Vuelve mañana.";
+        else if (res && res.error === "closed") { err.textContent = "Este sorteo ya cerró. Gracias por participar."; loadContent(true); }
         else err.textContent = "No se pudo enviar. Intenta otra vez en un momento.";
       })
       .catch(function () { err.textContent = "No se pudo enviar. Revisa tu internet e intenta otra vez."; })
@@ -339,6 +348,99 @@
   loadNews(); setInterval(loadNews, 15 * 60 * 1000);
   document.addEventListener("visibilitychange", function () { if (!document.hidden) loadNews(); });
 
+  /* ---------- Content the station changes from its Google Sheet and calendar ----------
+   * Giveaways, sponsors, notices, events and the Christmas look come from
+   * CONTENT_URL (the Sheet's Apps Script). The last copy is kept on the phone,
+   * so the app shows it right away and also without internet. */
+  var content = store("content") || { sorteos: [], patrocinadores: [], avisos: [], eventos: [] };
+  function img(u) { return /^https:\/\/[^\s"'()<>]+$/.test(u || "") ? u : ""; }
+  function bg(u) { return img(u) ? "background-image:url('" + img(u) + "')" : ""; }
+  function actionHref(a) {
+    a = String(a || "").trim();
+    if (/^https?:\/\//.test(a)) return a;
+    if (a.replace(/\D/g, "").length >= 10) return telHref(a);
+    if (/^[\w.-]+\.[a-z]{2,}(\/\S*)?$/i.test(a)) return "https://" + a;
+    return "";
+  }
+  function giveawayCard(g, big) {
+    var el = document.createElement("button");
+    el.className = "feature" + (img(g.foto) ? " has-photo" : ""); el.style.cssText = "border:none;text-align:left;" + (img(g.foto) ? "background-image:linear-gradient(180deg,rgba(18,22,20,.25),rgba(18,16,17,.9)),url('" + img(g.foto) + "')" : "");
+    el.innerHTML = "<small></small><b></b><p></p>" + (big ? '<span class="btn" style="align-self:flex-start">Participar</span>' : "");
+    el.querySelector("small").textContent = "SORTEO" + (g.fecha ? " · " + g.fecha.toUpperCase() : "");
+    el.querySelector("b").textContent = g.titulo || g.id;
+    el.querySelector("p").textContent = (g.texto || "Llena tus datos en la app para participar.") + (big ? "" : " Toca para participar.");
+    el.onclick = function () { openGiveaway(g); };
+    return el;
+  }
+  function openGiveaway(g) {
+    giveaway = g; MAX = g.max || C.MAX_ENTRIES_PER_DAY || 3;
+    $("c-tag").textContent = "SORTEO" + (g.fecha ? " · " + g.fecha.toUpperCase() : "") + " · SOLO EN LA APP";
+    $("c-title").textContent = g.titulo || g.id;
+    $("c-text").textContent = g.texto || "Llena tus datos para participar. Escucha La Líder para saber si ganaste.";
+    $("rules-text").textContent = g.reglas || ("Organiza: La Líder WKZX 93.5 FM, Knoxville, Tennessee. Gratis para participar.\nPremio: " + (g.titulo || g.id) + "." + (g.fecha ? "\nFecha del sorteo: " + g.fecha + "." : "") + "\nCómo participar: llenar en la app el formulario con nombre, teléfono y correo electrónico. Máximo " + MAX + " participaciones por persona al día.\nEl ganador se escoge al azar entre las participaciones y se anuncia al aire. Te llamamos al número que pusiste.\nGoogle y Apple no patrocinan ni participan en este concurso.");
+    renderCount(); go("concurso");
+  }
+  function sponsorBox(p) {
+    var href = p.web || (p.tel ? telHref(p.tel) : "");
+    var el = document.createElement(href ? "a" : "div");
+    el.className = "sponsor sp-real"; if (href) { el.href = href; if (p.web) { el.target = "_blank"; el.rel = "noopener"; } }
+    el.innerHTML = (img(p.foto) ? '<div class="sp-logo" style="' + bg(p.foto) + '"></div>' : "") + '<div><small>PATROCINADOR</small><br><b></b><br><span></span></div>';
+    el.querySelector("b").textContent = p.nombre; el.querySelector("span").textContent = p.texto || "";
+    return el;
+  }
+  function eventRow(ev) {
+    var el = document.createElement("div"); el.className = "card ev";
+    el.innerHTML = '<div class="row" style="gap:12px;align-items:center"><div class="thumb" style="width:56px;height:56px;background:var(--red);color:#fff;flex-direction:column;font-size:11px;font-weight:800"><span></span><b style="font-family:Archivo,sans-serif;font-size:18px"></b></div><div class="t" style="flex:1;min-width:0"><b></b><span></span></div><a class="bell" aria-label="Agregar a mi calendario" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></a></div>' + (img(ev.foto) ? '<div class="ev-photo" style="' + bg(ev.foto) + '"></div>' : "") + (ev.detalles ? '<p class="ev-more"></p>' : "");
+    el.querySelector(".thumb span").textContent = ev.mes || ""; el.querySelector(".thumb b").textContent = ev.dia || "";
+    el.querySelector(".t b").textContent = ev.titulo; el.querySelector(".t span").textContent = [ev.cuando, ev.lugar].filter(Boolean).join(" · ");
+    if (ev.detalles) el.querySelector(".ev-more").textContent = ev.detalles;
+    var a = el.querySelector("a.bell");
+    if (ev.inicio) a.href = "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent(ev.titulo) + "&dates=" + encodeURIComponent(ev.inicio + "/" + (ev.fin || ev.inicio)) + "&location=" + encodeURIComponent(ev.lugar || "") + "&details=" + encodeURIComponent((ev.detalles || "") + "\n\nLa Líder 93.5 FM");
+    else a.remove();
+    if (img(ev.foto) || ev.detalles) el.addEventListener("click", function (e) { if (!e.target.closest("a")) el.classList.toggle("open"); });
+    return el;
+  }
+  function noticeCard(n) {
+    var el = document.createElement("div"); el.className = "card notice";
+    el.style.cssText = "flex-direction:column;gap:8px;border-color:#E21F29;display:flex";
+    var href = actionHref(n.accion);
+    el.innerHTML = (img(n.foto) ? '<div class="ev-photo" style="display:block;' + bg(n.foto) + '"></div>' : "") + (n.etiqueta ? '<span style="font-size:11px;font-weight:800;letter-spacing:1px;color:var(--red-tx)"></span>' : "") + (n.titulo ? '<b style="font-family:Archivo,sans-serif;font-size:20px;line-height:1.15"></b>' : "") + (n.texto ? '<p class="sub" style="line-height:1.45;color:var(--ink);white-space:pre-line;margin:0"></p>' : "") + (href && n.boton ? '<a class="btn ghost" style="align-self:flex-start;min-height:44px;font-size:14px"></a>' : "");
+    if (n.etiqueta) el.querySelector("span").textContent = n.etiqueta.toUpperCase();
+    if (n.titulo) el.querySelector("b").textContent = n.titulo;
+    if (n.texto) el.querySelector("p").textContent = n.texto;
+    var b = el.querySelector("a.btn"); if (b) { b.textContent = n.boton; b.href = href; if (/^https?:/.test(href)) { b.target = "_blank"; b.rel = "noopener"; } }
+    return el;
+  }
+  function renderContent() {
+    var c = content, gs = c.sorteos || [], sp = c.patrocinadores || [];
+    if (typeof c.navidad === "boolean") setXmas(c.navidad);
+    var ev = $("envivo-giveaway"); ev.innerHTML = ""; if (gs[0]) ev.appendChild(giveawayCard(gs[0], false));
+    var cg = $("com-giveaways"); cg.innerHTML = ""; gs.forEach(function (g) { cg.appendChild(giveawayCard(g, true)); });
+    var cn = $("com-notices"); cn.innerHTML = ""; (c.avisos || []).forEach(function (n) { cn.appendChild(noticeCard(n)); });
+    var live = sp.filter(function (p) { return p.donde !== "comunidad"; });
+    var es = $("envivo-sponsor"); es.innerHTML = "";
+    if (live.length) es.appendChild(sponsorBox(live[Math.floor(Math.random() * live.length)]));
+    var cs = $("com-sponsors"); cs.innerHTML = ""; sp.filter(function (p) { return p.donde !== "envivo"; }).forEach(function (p) { cs.appendChild(sponsorBox(p)); });
+    var e = $("events"); e.innerHTML = "";
+    if ((c.eventos || []).length) c.eventos.forEach(function (x) { e.appendChild(eventRow(x)); });
+    else e.innerHTML = '<div class="card"><p class="sub" style="margin:0">No hay eventos anunciados por ahora. Escucha La Líder para enterarte.</p></div>';
+    // If the giveaway open on screen was taken down, go back to Comunidad.
+    if (giveaway && !gs.some(function (g) { return g.id === giveaway.id; })) { giveaway = null; if (curView === "concurso") go("comunidad"); }
+    else if (giveaway) giveaway = gs.filter(function (g) { return g.id === giveaway.id; })[0];
+  }
+  var contentAt = 0;
+  function loadContent(force) {
+    var url = C.CONTENT_URL; if (!url) return;
+    if (!force && Date.now() - contentAt < 5 * 60 * 1000) return; // at most every 5 minutes
+    contentAt = Date.now();
+    fetch(url + (url.indexOf("?") < 0 ? "?" : "&") + "v=" + APP_VERSION, { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (d) {
+      if (!d || !d.ok) return;
+      content = { navidad: d.navidad, sorteos: d.sorteos || [], patrocinadores: d.patrocinadores || [], avisos: d.avisos || [], eventos: d.eventos || [] };
+      store("content", content); renderContent();
+    }).catch(function () {});
+  }
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) loadContent(); });
+
   /* ---------- Everything else ---------- */
   document.addEventListener("click", function (e) { var g = e.target.closest("[data-go]"); if (g) { go(g.dataset.go); return; } var t = e.target.closest("[data-toast]"); if (t) toast(t.dataset.toast); });
   $("play").onclick = toggle; $("car-play").onclick = toggle; $("mini-play").onclick = toggle;
@@ -358,5 +460,5 @@
   });
   try { var hd = new Date().toLocaleDateString("es-US", { weekday: "long", day: "numeric", month: "long" }); $("hdr-date").textContent = hd.charAt(0).toUpperCase() + hd.slice(1); } catch (e) {}
 
-  renderNow(); renderPlay(); renderDays(); renderSlots(); go("envivo");
+  renderNow(); renderPlay(); renderDays(); renderSlots(); renderContent(); loadContent(true); go("envivo");
 })();

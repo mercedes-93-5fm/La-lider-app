@@ -51,12 +51,8 @@
       <button class="qa" id="open-rec"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C8161F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19v3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><rect x="9" y="2" width="6" height="13" rx="3"/></svg>Saludo en audio</button>
     </div>
 
-    <button class="feature xmas-only" style="border:none;text-align:left" data-go="concurso">
-      <small>SORTEO DE NAVIDAD</small>
-      <b>Gánate uno de 2 árboles de Navidad decorados</b>
-      <!-- PENDIENTE: escribir cómo participar y la fecha del sorteo -->
-      <p>[Cómo participar y fecha del sorteo]. Toca para participar.</p>
-    </button>
+    <!-- Sorteo: lo llena la app con la pestaña Sorteos de la hoja de Google (ver docs/CONTENIDO.md). -->
+    <div id="envivo-giveaway"></div>
 
     <h2 class="sec">Síguenos</h2>
     <div class="social">
@@ -78,8 +74,8 @@
     <h2 class="sec">Ya sonó</h2>
     <div id="recent" style="display:flex;flex-direction:column;gap:10px"></div>
 
-    <!-- PENDIENTE: patrocinador real -->
-    <div class="sponsor"><b>Presentado por [Patrocinador]</b><br>Espacio para un negocio local.</div>
+    <!-- Patrocinador: pestaña Patrocinadores de la hoja de Google. -->
+    <div id="envivo-sponsor"></div>
   </main>
 
   <!-- ============ PROGRAMACIÓN ============ -->
@@ -92,19 +88,9 @@
   <!-- ============ COMUNIDAD ============ -->
   <main id="v-comunidad" class="hidden">
     <div><h1 class="h1">Comunidad</h1><p class="sub">La voz hispana del Este de Tennessee</p></div>
-    <div class="feature xmas-only">
-      <small>SORTEO DE NAVIDAD</small>
-      <b>2 árboles de Navidad completamente decorados</b>
-      <p>[Cómo participar y fecha del sorteo]. Escucha La Líder para saber si ganaste.</p>
-      <button class="btn" style="align-self:flex-start" data-go="concurso">Participar</button>
-    </div>
-    <div class="card xmas-only" style="flex-direction:column;gap:8px;border-color:#E21F29">
-      <span style="font-size:11px;font-weight:800;letter-spacing:1px;color:var(--red-tx)">GRAN ALIANZA NAVIDEÑA</span>
-      <b style="font-family:Archivo,sans-serif;font-size:20px;line-height:1.15">Que ningún niño se quede sin juguete esta Navidad</b>
-      <p class="sub" style="line-height:1.45;color:var(--ink)">La Líder 93.5 y Casiva Reserve Investments, junto con negocios de Knoxville y el Este de Tennessee, entregan juguetes a niños de nuestra comunidad.</p>
-      <p class="sub" style="line-height:1.45">Lleva tu donación al estudio: 9111 Cross Park Dr., Edificio D, Suite 255, Knoxville.<br>Información: (865) 455-2267</p>
-      <a class="btn ghost" style="align-self:flex-start;min-height:44px;font-size:14px" data-tel="SALES_PHONE">Quiero donar</a>
-    </div>
+    <!-- Sorteos y avisos: pestañas Sorteos y Avisos de la hoja de Google. -->
+    <div id="com-giveaways" style="display:flex;flex-direction:column;gap:14px"></div>
+    <div id="com-notices" style="display:flex;flex-direction:column;gap:14px"></div>
     <!-- Noticias: titulares automáticos del canal de noticias en config.js (NEWS_FEED_URL). -->
     <h2 class="sec">Noticias locales</h2>
     <div id="news-list"><div class="card row"><div class="thumb" style="width:64px;height:64px"></div><div class="t"><b>Cargando noticias…</b><span>Knoxville</span></div></div></div>
@@ -113,23 +99,20 @@
     <h2 class="sec">Noticias de la música</h2>
     <div id="music-list"><div class="card row"><div class="thumb" style="width:64px;height:64px"></div><div class="t"><b>Cargando noticias…</b><span>Música latina</span></div></div></div>
     <p class="fine" id="music-source"></p>
-    <!-- DEMO: los eventos siguen siendo espacios de ejemplo. Ver docs/PLAN.md parte 5. -->
+    <!-- Eventos: el calendario de eventos de la estación (Ajustes de la hoja de Google). -->
     <h2 class="sec">Próximos eventos</h2>
-    <div class="card row">
-      <div class="thumb" style="width:56px;height:56px;background:var(--red);color:#fff;flex-direction:column;font-size:11px;font-weight:800">DIC<b style="font-family:Archivo,sans-serif;font-size:18px">[00]</b></div>
-      <div class="t"><b>[Nombre del evento]</b><span>[Lugar] · [Hora]</span></div>
-      <button class="bell" aria-label="Agregar al calendario" data-toast="Evento agregado a tu calendario (demo)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
-    </div>
-    <div class="sponsor"><b>Patrocinador</b><br>[Espacio para anuncio de un negocio local]<br><a style="display:inline-block;padding:8px 0 0;color:var(--red-tx);font-weight:700;text-decoration:none" data-tel="SALES_PHONE">¿Tienes un negocio? Anúnciate aquí →</a></div>
+    <div id="events" style="display:flex;flex-direction:column;gap:10px"></div>
+    <div id="com-sponsors" style="display:flex;flex-direction:column;gap:10px"></div>
+    <div class="sponsor"><b>¿Tienes un negocio?</b><br>Llega a la comunidad hispana del Este de Tennessee.<br><a style="display:inline-block;padding:8px 0 0;color:var(--red-tx);font-weight:700;text-decoration:none" data-tel="SALES_PHONE">Anúnciate en La Líder →</a></div>
   </main>
 
   <!-- ============ CONCURSO ============ -->
   <main id="v-concurso" class="hidden">
     <div class="row"><button class="icon-btn" aria-label="Volver" data-go="comunidad"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button><span style="font-family:Archivo,sans-serif;font-weight:800;font-size:20px">Concurso</span></div>
     <div class="hero" style="gap:8px">
-      <span style="font-size:11px;font-weight:800;letter-spacing:1px">SORTEO DE NAVIDAD · SOLO EN LA APP</span>
-      <span class="show" style="font-size:24px;line-height:1.1">Gánate uno de 2 árboles de Navidad decorados</span>
-      <span style="font-size:14px;line-height:1.4;color:#FFE3E5">Llena tus datos para participar. Escucha La Líder para saber si ganaste.</span>
+      <span style="font-size:11px;font-weight:800;letter-spacing:1px" id="c-tag">SORTEO · SOLO EN LA APP</span>
+      <span class="show" style="font-size:24px;line-height:1.1" id="c-title">Sorteo de La Líder</span>
+      <span style="font-size:14px;line-height:1.4;color:#FFE3E5" id="c-text">Llena tus datos para participar. Escucha La Líder para saber si ganaste.</span>
     </div>
     <form id="cform" style="display:flex;flex-direction:column;gap:12px" novalidate>
       <label class="f">Nombre<input id="f-name" autocomplete="name" placeholder="Tu nombre completo"></label>
@@ -225,11 +208,11 @@
   </div>
 </div>
 
-<!-- Reglas oficiales. PENDIENTE: texto final revisado por un abogado. -->
+<!-- Reglas oficiales: columna Reglas de la pestaña Sorteos; si está vacía, la app arma unas reglas básicas. -->
 <div class="sheet-bg" id="rules-sheet" role="dialog" aria-modal="true" aria-labelledby="rules-h">
   <div class="sheet">
-    <h2 class="sec" id="rules-h" style="font-size:20px">Reglas oficiales (ejemplo)</h2>
-    <p class="sub" style="line-height:1.5">Organiza: La Líder WKZX 93.5 FM. Gratis para participar. Fechas: [inicio] a [fin]. Premio: [premio y valor]. Cómo participar: llenar en la app el formulario con nombre, teléfono y correo electrónico. Máximo 3 participaciones por persona al día. El ganador se escoge al azar entre las participaciones y se anuncia al aire. Google y Apple no patrocinan ni participan en este concurso. [Texto final revisado por un abogado.]</p>
+    <h2 class="sec" id="rules-h" style="font-size:20px">Reglas oficiales</h2>
+    <p class="sub" style="line-height:1.5;white-space:pre-line;max-height:55vh;overflow:auto" id="rules-text"></p>
     <button class="btn" data-close>Entendido</button>
   </div>
 </div>

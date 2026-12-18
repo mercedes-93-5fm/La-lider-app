@@ -172,3 +172,14 @@ a.card.news{text-decoration:none;color:var(--ink);margin-bottom:10px;gap:12px}
 a.card.news .t b{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 /* iPhone: the car screen preview is for Android Auto only (CarPlay comes later). */
 .ios .only-android{display:none !important}
+
+/* Content from the station Sheet and calendar */
+.feature.has-photo{background-size:cover;background-position:center}
+.sponsor.sp-real{border-style:solid;display:flex;gap:12px;align-items:center;text-decoration:none;color:var(--muted)}
+.sponsor.sp-real small{font-size:10px;font-weight:800;letter-spacing:1px;color:var(--red-tx)}
+.sp-logo{width:52px;height:52px;flex:none;border-radius:12px;background:#fff center/contain no-repeat;border:1px solid #EEE6E4}
+.card.ev{flex-direction:column;align-items:stretch;cursor:pointer}
+.ev-photo{display:none;width:100%;aspect-ratio:4/5;max-height:60vh;border-radius:14px;margin-top:10px;background:#F3EEEC center/contain no-repeat}
+.ev-more{display:none;margin:10px 0 0;font-size:14px;line-height:1.45;white-space:pre-line;color:var(--ink)}
+.card.ev.open .ev-photo,.card.ev.open .ev-more{display:block}
+.card.notice .ev-photo{aspect-ratio:16/9;margin-top:0}

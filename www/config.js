@@ -53,7 +53,14 @@ window.LA_LIDER_CONFIG = {
   MUSIC_NEWS_SOURCE_NAME: "Telemundo 51",
   MUSIC_NEWS_COUNT: 5,
 
-  /* 6. CHRISTMAS LOOK ------------------------------------------------
-   * true = green Christmas banner and holiday cards. false = normal look. */
+  /* 6. GIVEAWAYS, SPONSORS, NOTICES AND EVENTS ------------------------
+   * The app reads these from the station Google Sheet (tabs Sorteos,
+   * Patrocinadores, Avisos, Ajustes) and the station calendar, through the
+   * same Apps Script link. How to edit them: docs/CONTENIDO.md */
+  CONTENT_URL: "https://script.google.com/macros/s/AKfycbzqzxp99pzDz3MkjKakR14eHPhxormQdIZNloPUH6YC1tKIRIs2IvBqj1Fu0SHYbD70KA/exec",
+
+  /* 7. CHRISTMAS LOOK ------------------------------------------------
+   * Used until the app first reads the Sheet. After that, the Ajustes row
+   * "Look de Navidad" (Sí / No) decides. */
   CHRISTMAS: true
 };
